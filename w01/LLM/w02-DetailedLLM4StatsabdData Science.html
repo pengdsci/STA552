@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Cheng Peng">
+
+<title>Large Language Models (LLM) &amp; AI Agent</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="w02-DetailedLLM4StatsabdData Science_files/libs/clipboard/clipboard.min.js"></script>
+<script src="w02-DetailedLLM4StatsabdData Science_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="w02-DetailedLLM4StatsabdData Science_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="w02-DetailedLLM4StatsabdData Science_files/libs/quarto-html/popper.min.js"></script>
+<script src="w02-DetailedLLM4StatsabdData Science_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="w02-DetailedLLM4StatsabdData Science_files/libs/quarto-html/anchor.min.js"></script>
+<link href="w02-DetailedLLM4StatsabdData Science_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="w02-DetailedLLM4StatsabdData Science_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="w02-DetailedLLM4StatsabdData Science_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="w02-DetailedLLM4StatsabdData Science_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="w02-DetailedLLM4StatsabdData Science_files/libs/bootstrap/bootstrap-ca54cbca69027f2e727ddaba63ec68f0.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="w02-DetailedLLM4StatsabdData Science_files/libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+
+<script src="w02-DetailedLLM4StatsabdData Science_files/libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#intended-learning-outcomes" id="toc-intended-learning-outcomes" class="nav-link" data-scroll-target="#intended-learning-outcomes"><span class="header-section-number">2</span> Intended Learning Outcomes</a></li>
+  <li><a href="#principles-of-llms-and-their-role-in-modern-workflows" id="toc-principles-of-llms-and-their-role-in-modern-workflows" class="nav-link" data-scroll-target="#principles-of-llms-and-their-role-in-modern-workflows"><span class="header-section-number">3</span> Principles of LLMs and Their Role in Modern Workflows</a>
+  <ul class="collapse">
+  <li><a href="#plain-language-definition" id="toc-plain-language-definition" class="nav-link" data-scroll-target="#plain-language-definition"><span class="header-section-number">3.1</span> Plain-Language Definition</a></li>
+  <li><a href="#capabilities-and-limitations-of-contemporary-generative-ai-systems" id="toc-capabilities-and-limitations-of-contemporary-generative-ai-systems" class="nav-link" data-scroll-target="#capabilities-and-limitations-of-contemporary-generative-ai-systems"><span class="header-section-number">3.2</span> Capabilities and Limitations of Contemporary Generative AI Systems</a></li>
+  <li><a href="#appropriate-use-cases-for-statistical-analysis-programming-and-decision-support" id="toc-appropriate-use-cases-for-statistical-analysis-programming-and-decision-support" class="nav-link" data-scroll-target="#appropriate-use-cases-for-statistical-analysis-programming-and-decision-support"><span class="header-section-number">3.3</span> Appropriate Use Cases for Statistical Analysis, Programming, and Decision Support</a></li>
+  <li><a href="#reliability-transparency-and-reproducibility-considerations" id="toc-reliability-transparency-and-reproducibility-considerations" class="nav-link" data-scroll-target="#reliability-transparency-and-reproducibility-considerations"><span class="header-section-number">3.4</span> Reliability, Transparency, and Reproducibility Considerations</a></li>
+  </ul></li>
+  <li><a href="#the-5-layer-llm-workflow" id="toc-the-5-layer-llm-workflow" class="nav-link" data-scroll-target="#the-5-layer-llm-workflow"><span class="header-section-number">4</span> The 5-Layer LLM Workflow</a>
+  <ul class="collapse">
+  <li><a href="#prompt-engineering-for-statistical-and-analytical-tasks" id="toc-prompt-engineering-for-statistical-and-analytical-tasks" class="nav-link" data-scroll-target="#prompt-engineering-for-statistical-and-analytical-tasks"><span class="header-section-number">4.1</span> Prompt Engineering for Statistical and Analytical Tasks</a></li>
+  <li><a href="#providing-context-to-improve-performance" id="toc-providing-context-to-improve-performance" class="nav-link" data-scroll-target="#providing-context-to-improve-performance"><span class="header-section-number">4.2</span> Providing Context to Improve Performance</a></li>
+  <li><a href="#harness-engineering" id="toc-harness-engineering" class="nav-link" data-scroll-target="#harness-engineering"><span class="header-section-number">4.3</span> Harness Engineering</a></li>
+  <li><a href="#loop-engineering-in-llm" id="toc-loop-engineering-in-llm" class="nav-link" data-scroll-target="#loop-engineering-in-llm"><span class="header-section-number">4.4</span> Loop Engineering in LLM</a></li>
+  <li><a href="#graph-engineering" id="toc-graph-engineering" class="nav-link" data-scroll-target="#graph-engineering"><span class="header-section-number">4.5</span> Graph Engineering</a></li>
+  </ul></li>
+  <li><a href="#using-llms-in-statistics-and-data-science" id="toc-using-llms-in-statistics-and-data-science" class="nav-link" data-scroll-target="#using-llms-in-statistics-and-data-science"><span class="header-section-number">5</span> Using LLMs in Statistics and Data Science</a>
+  <ul class="collapse">
+  <li><a href="#development-of-ai-assisted-analytical-harnesses" id="toc-development-of-ai-assisted-analytical-harnesses" class="nav-link" data-scroll-target="#development-of-ai-assisted-analytical-harnesses"><span class="header-section-number">5.1</span> Development of AI-Assisted Analytical Harnesses</a></li>
+  <li><a href="#ai-assisted-programming-in-r-and-python" id="toc-ai-assisted-programming-in-r-and-python" class="nav-link" data-scroll-target="#ai-assisted-programming-in-r-and-python"><span class="header-section-number">5.2</span> AI-Assisted Programming in R and Python</a></li>
+  <li><a href="#data-preparation-and-exploratory-data-analysis" id="toc-data-preparation-and-exploratory-data-analysis" class="nav-link" data-scroll-target="#data-preparation-and-exploratory-data-analysis"><span class="header-section-number">5.3</span> Data Preparation and Exploratory Data Analysis</a></li>
+  <li><a href="#statistical-modeling-and-machine-learning-applications" id="toc-statistical-modeling-and-machine-learning-applications" class="nav-link" data-scroll-target="#statistical-modeling-and-machine-learning-applications"><span class="header-section-number">5.4</span> Statistical Modeling and Machine Learning Applications</a></li>
+  <li><a href="#ai-assisted-debugging-and-code-validation" id="toc-ai-assisted-debugging-and-code-validation" class="nav-link" data-scroll-target="#ai-assisted-debugging-and-code-validation"><span class="header-section-number">5.5</span> AI-Assisted Debugging and Code Validation</a></li>
+  </ul></li>
+  <li><a href="#critical-evaluation-of-ai-generated-outputs" id="toc-critical-evaluation-of-ai-generated-outputs" class="nav-link" data-scroll-target="#critical-evaluation-of-ai-generated-outputs"><span class="header-section-number">6</span> Critical Evaluation of AI-Generated Outputs</a></li>
+  <li><a href="#interpretation-and-communication-of-results" id="toc-interpretation-and-communication-of-results" class="nav-link" data-scroll-target="#interpretation-and-communication-of-results"><span class="header-section-number">7</span> Interpretation and Communication of Results</a></li>
+  <li><a href="#emerging-applications-and-future-directions" id="toc-emerging-applications-and-future-directions" class="nav-link" data-scroll-target="#emerging-applications-and-future-directions"><span class="header-section-number">8</span> Emerging Applications and Future Directions</a>
+  <ul class="collapse">
+  <li><a href="#standard-llm-foundation-model" id="toc-standard-llm-foundation-model" class="nav-link" data-scroll-target="#standard-llm-foundation-model"><span class="header-section-number">8.1</span> Standard LLM (Foundation Model)</a></li>
+  <li><a href="#ai-agent-llm-tools-harness-loop" id="toc-ai-agent-llm-tools-harness-loop" class="nav-link" data-scroll-target="#ai-agent-llm-tools-harness-loop"><span class="header-section-number">8.2</span> AI Agent (LLM + Tools + Harness + Loop)</a></li>
+  <li><a href="#agentic-ai-multi-agent-systems-graph-engineering" id="toc-agentic-ai-multi-agent-systems-graph-engineering" class="nav-link" data-scroll-target="#agentic-ai-multi-agent-systems-graph-engineering"><span class="header-section-number">8.3</span> Agentic AI (Multi-Agent Systems + Graph Engineering)</a></li>
+  </ul></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="w02-DetailedLLM4StatsabdData-Science.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Large Language Models (LLM) &amp; AI Agent</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Download Quarto Source</button></div></div>
+<p class="subtitle lead">Workflow and Applications in Data Analysis</p>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Author</div>
+  <div class="quarto-title-meta-heading">Affiliation</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Cheng Peng </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            West Chester University
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<style type="text/css">
+/* Style the Show/Hide code button */
+.code-folding-btn {
+  background-color: purple !important; /* Dark blue background */
+  color: gold !important;            /* White text */
+  border: 1px solid #2c3e50 !important;
+  font-weight: bold !important;
+}
+
+/* Style the button when hovered over */
+.code-folding-btn:hover {
+  background-color: darkblue !important; /* Darker blue on hover */
+  color: gold !important;
+  font-weight: bold !important;
+}
+
+/* Remove default focus outline (optional) */
+.code-folding-btn:focus {
+  outline: none !important;
+}
+
+#TOC a:hover {
+  color: #ffffff !important;
+  background-color: #2c3e50 !important;
+  border-radius: 4px;
+}
+#TOC .active, 
+#TOC a.active {
+  color: purple !important;
+  background-color: #ffffff !important;
+  font-weight: bold !important;
+  border-radius: 4px;
+}
+#TOC a:hover {
+  text-decoration: none !important;
+}
+
+/* Change Code Download button color */
+a[download], .btn-download {
+  background-color: purple !important;
+  color: gold !important;
+  border-color: #e74c3c !important;
+}
+a[download]:hover, .btn-download:hover {
+  background-color: darkblue !important;
+  color: gold !important;
+  text-decoration: none !important;
+}
+
+/* 1. The "Code" Button (Default state) */
+.code-folding-btn {
+  background-color: #800080 !important; /* Purple to match your TOC */
+  color: gold !important;            /* White text */
+  border: 1px solid #660066 !important; /* Darker purple border */
+}
+
+/* Change the dropdown menu (the "Show All Code" / "Hide All Code" list) if you want */
+.dropdown-menu {
+  background-color: #ffffff  !important; 
+  color: purple !important;  
+}
+
+/* Changes the color of the code copy button */
+.code-copy-button {
+  color: #800080 !important; /* Purple */
+}
+
+/* Optional: Change the color on hover */
+.code-copy-button:hover {
+  color: #9932CC !important; /* Darker purple for hover */
+}
+
+/* Change the text and arrow color of the code fold button */
+details > summary {
+  color: #800080 !important; /* Purple */
+}
+
+/* Specifically target the arrow marker (for modern browsers) */
+details > summary::marker {
+  color: #800080 !important; /* Purple */
+}
+
+/* Optional: Change color when hovering over the button */
+details > summary:hover {
+  color: #9932CC !important; /* Darker purple on hover */
+}
+</style>
+</div>
+<p><br>
+</p>
+<section id="introduction" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
+<p>This note provides a non-technical introduction to large language models for students and practitioners in statistics and data science. Its scope is introductory and applied. It does not attempt to explain model architecture, training algorithms, or mathematical optimization in detail. Instead, it treats the LLM as a tool that can support statistical work while requiring human judgment, verification, and ethical discipline.</p>
+<p>Technical terms are introduced only where necessary for safe and effective use, and each term is explained through a simple statistical or data science example. The note is organized to follow the analytical workflow, beginning with principles and prompting, moving through context design, programming, data preparation, modeling, debugging, evaluation, and communication, and concluding with ethics and emerging directions.</p>
+</section>
+<section id="intended-learning-outcomes" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="intended-learning-outcomes"><span class="header-section-number">2</span> Intended Learning Outcomes</h2>
+<p>After finishing this note, students should be able to</p>
+<ul>
+<li><p>explain in plain language what an LLM is and what it is not.</p></li>
+<li><p>describe the capabilities and limitations of contemporary generative AI systems and identify appropriate use cases for statistical analysis, programming, and decision support.</p></li>
+<li><p>design and refine prompts for data cleaning, visualization, modeling, and interpretation.</p></li>
+<li><p>provide effective context, manage context-window limitations, and design AI-assisted analytical workflows that preserve human oversight.</p></li>
+<li><p>use LLMs for programming in R and Python, data preparation, exploratory analysis, statistical modeling, machine learning, and debugging while verifying all outputs.</p></li>
+<li><p>critically evaluate AI-generated results, communicate findings responsibly, and explain the ethical, legal, and professional obligations associated with AI-assisted statistical practice.</p></li>
+</ul>
+</section>
+<section id="principles-of-llms-and-their-role-in-modern-workflows" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="principles-of-llms-and-their-role-in-modern-workflows"><span class="header-section-number">3</span> Principles of LLMs and Their Role in Modern Workflows</h2>
+<section id="plain-language-definition" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="plain-language-definition"><span class="header-section-number">3.1</span> Plain-Language Definition</h3>
+<p>A large language model is a computer program trained on large amounts of text and code. It learns patterns in language and then predicts likely next words, phrases, or code tokens. In practical terms, it behaves like a fast and confident assistant that can draft, explain, summarize, translate, and suggest. It does not truly understand statistical theory, it does not automatically know the analyst’s dataset, and it does not take responsibility for correctness.</p>
+<p>A useful analogy for statistical practice is a well-read research assistant who has seen many books and code examples but has not seen the project’s data dictionary, does not run analyses unless given tools, and sometimes invents plausible-sounding details. The statistician or data scientist remains the expert in charge.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="WhatIsLLM.png" class="img-fluid figure-img" style="width:100.0%" alt="The diagrams of non-technical description of LLMs and how they work."></p>
+<figcaption>What is LLM and how it works.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="capabilities-and-limitations-of-contemporary-generative-ai-systems" class="level3" data-number="3.2">
+<h3 data-number="3.2" class="anchored" data-anchor-id="capabilities-and-limitations-of-contemporary-generative-ai-systems"><span class="header-section-number">3.2</span> Capabilities and Limitations of Contemporary Generative AI Systems</h3>
+<p>Contemporary generative AI systems are capable of drafting and rewriting text at different technical levels, generating starter code in R, Python, and SQL, translating code between languages, explaining error messages, summarizing documents, brainstorming analysis plans, and producing documentation. They can also support exploratory analysis by suggesting data-quality checks and descriptive summaries.</p>
+<p>Their limitations are equally important. They can be confidently wrong and may invent functions, citations, tests, or package names. They do not know the analyst’s data unless context is supplied, and even then they may misread it. They may recommend methods without checking whether study design and assumptions support them. They can leak or mishandle confidential information if used carelessly. They are not perfectly reproducible, because the same prompt may yield different answers. They have no professional accountability. These limitations define the boundary between assistance and authority.</p>
+</section>
+<section id="appropriate-use-cases-for-statistical-analysis-programming-and-decision-support" class="level3" data-number="3.3">
+<h3 data-number="3.3" class="anchored" data-anchor-id="appropriate-use-cases-for-statistical-analysis-programming-and-decision-support"><span class="header-section-number">3.3</span> Appropriate Use Cases for Statistical Analysis, Programming, and Decision Support</h3>
+<p>The following table provides decision guidance in plain language. It distinguishes situations in which LLM assistance is appropriate from those in which the analyst must retain full authority.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 32%">
+<col style="width: 29%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Situation</th>
+<th style="text-align: left;">Appropriate use of an LLM</th>
+<th style="text-align: left;">Required human action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Drafting starter code for a descriptive table</td>
+<td style="text-align: left;">Ask for commented code using specified packages</td>
+<td style="text-align: left;">Run the code, test on synthetic or small data, and verify the numbers independently</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Explaining a regression coefficient to a nontechnical audience</td>
+<td style="text-align: left;">Ask for a plain-language draft with caveats</td>
+<td style="text-align: left;">Check every number and remove causal language unless justified by the design</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Choosing a statistical model for a complex observational study</td>
+<td style="text-align: left;">Ask for a list of candidate methods and assumptions</td>
+<td style="text-align: left;">Make the final methodological decision with statistical expertise and design knowledge</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Handling confidential patient data</td>
+<td style="text-align: left;">Avoid pasting identifiable data into unapproved tools</td>
+<td style="text-align: left;">Follow institutional policy, de-identify data, or use synthetic examples</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Producing a final report</td>
+<td style="text-align: left;">Use the LLM for drafting and editing</td>
+<td style="text-align: left;">Verify all claims, citations, numbers, and conclusions before release</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Supporting decision-making in clinical or policy settings</td>
+<td style="text-align: left;">Use the LLM to summarize evidence and structure options</td>
+<td style="text-align: left;">Ensure human experts make and own the decision</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="reliability-transparency-and-reproducibility-considerations" class="level3" data-number="3.4">
+<h3 data-number="3.4" class="anchored" data-anchor-id="reliability-transparency-and-reproducibility-considerations"><span class="header-section-number">3.4</span> Reliability, Transparency, and Reproducibility Considerations</h3>
+<p>Reliability requires that LLM outputs be treated as drafts subject to verification. Transparency requires that the analyst record which prompts, context, and model versions were used and which outputs were accepted, modified, or rejected. Reproducibility requires that prompts, code, package versions, data-processing steps, and random seeds be saved so that the analysis can be rerun and audited. These three considerations should be built into every AI-assisted workflow rather than added at the end.</p>
+</section>
+</section>
+<section id="the-5-layer-llm-workflow" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="the-5-layer-llm-workflow"><span class="header-section-number">4</span> The 5-Layer LLM Workflow</h2>
+<p>The five-layer LLM workflow framework presented in the infographic illustrates a progressive, capability-building architecture for interacting with large language models. Structured as a sequential hierarchy, the framework starts at the foundational level with Prompt engineering (clearly stating instructions, roles, and constraints) and Context design (feeding the model relevant documents and data). It then advances to Harness engineering (giving the AI “hands” to access external tools, databases, and APIs), followed by Loop engineering (implementing iterative cycles of generation, evaluation, and revision). The framework culminates in Graph engineering, which orchestrates multiple specialized AI agents—such as researchers, writers, and reviewers—to collaborate on complex tasks. As users progress from the bottom layer to the top, each stage builds on the previous one, transforming basic text generation into robust, autonomous workflows that offer significantly greater capability and real-world impact.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="LLM-EffectiveWorkflow.jpg" class="img-fluid figure-img" style="width:100.0%" alt="The diagrams illustrating the worlfow of LLM."></p>
+<figcaption>What is LLM and how it works.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<section id="prompt-engineering-for-statistical-and-analytical-tasks" class="level3" data-number="4.1">
+<h3 data-number="4.1" class="anchored" data-anchor-id="prompt-engineering-for-statistical-and-analytical-tasks"><span class="header-section-number">4.1</span> Prompt Engineering for Statistical and Analytical Tasks</h3>
+<p>Prompt engineering is the practice of writing clear instructions that help the LLM produce useful output. A vague prompt produces vague help. A specific prompt states the role, task, data context, desired output format, constraints, and verification requirements.</p>
+<p>When preparing an effective LLM prompt, five key considerations should guide the design: role adoption, audience calibration, format specification, length management, and exclusion guardrails. Explicitly defining the model’s role and target audience ensures that the generated vocabulary and analytical depth are appropriately tailored to the task and the reader. Specifying the desired format and length constraints makes the output immediately usable and prevents unnecessary verbosity. Finally, clearly stating exclusions—such as avoiding causal language, invented citations, or technical jargon—acts as a critical safeguard against hallucinations and methodological errors. Together, these five considerations minimize ambiguity and significantly improve the accuracy, relevance, and safety of the generated response.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="FiveComponent4AIPrompt.jpg" class="img-fluid figure-img" style="width:80.0%" alt="The diagrams of considerations of creating AI prompts."></p>
+<figcaption>Consideration of creating AI LLM prompts.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In prompt engineering, listing jargon, code, opinions, technical mathematics, and marketing language under “Exclusions” serves as a set of guardrails. These exclusions are not because these elements are inherently bad, but because they can undermine the specific goal of a prompt—especially in applied statistics and data science, where precision, objectivity, and audience appropriateness are critical.</p>
+<p>Iterative refinement is a normal part of using LLMs well. The analyst should review the first response, identify what is missing or wrong, and revise the prompt. If the answer is too technical, the analyst can request a plain-language version. If code fails, the analyst should provide the relevant code and the exact error message. If the model makes an unsupported claim, the analyst should ask for the basis of the claim and verify it independently. The goal is not to obtain a perfect first answer but to guide the model toward a useful draft that the analyst can check.</p>
+</section>
+<section id="providing-context-to-improve-performance" class="level3" data-number="4.2">
+<h3 data-number="4.2" class="anchored" data-anchor-id="providing-context-to-improve-performance"><span class="header-section-number">4.2</span> Providing Context to Improve Performance</h3>
+<p>While prompts tell the AI what to do, context gives the AI the information it needs to do it. Context is the “missing ingredient” that transforms a good prompt into a great result. LLMs perform better when the analyst supplies relevant context, which can include uploaded files, database records, web search results, chat history, system instructions, or tool outputs. In fact, providing the right context often matters more than simply tweaking the prompt itself—asking a model to summarize a research paper without providing the paper will fail, but providing the full document yields dramatically richer, more accurate results.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="SummaryofContext.png" class="img-fluid figure-img" style="width:80.0%" alt="The diagrams of considerations of creating AI context for prompt."></p>
+<figcaption>Consideration of creating AI LLM prompts.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>However, more context is not always better. Providing all 120 pages of a report may dilute important information, whereas providing only the 5 relevant pages often yields superior results. This is complicated by the “Lost in the Middle” problem: LLMs pay more attention to information located at the beginning and end of the prompt, while information buried in the middle receives less attention. Therefore, the analyst must curate aggressively, filtering out the noise to give the model only the necessary, relevant, and recent information. Furthermore, the analyst must remain mindful that supplying context also creates privacy and confidentiality obligations.</p>
+<p>In the specialized domain of applied statistics and data science, the Statistical Analysis Plan (SAP) serves as the ultimate, non-negotiable core of context engineering. While a generic prompt might instruct the AI to “write code to analyze this clinical trial data,” the SAP is the comprehensive context document that dictates exactly how the analysis must be executed. It defines the primary endpoints, the statistical hypotheses, the pre-specified modeling methods (e.g., ANCOVA, mixed-effects models), the handling of missing data (e.g., multiple imputation), and the exact populations for analysis (e.g., Intent-to-Treat vs.&nbsp;Per-Protocol).</p>
+<p>Because LLMs are probabilistic engines prone to suggesting inappropriate or generic methods, providing the SAP as context grounds the model in the rigorous, pre-specified reality of the study. This prevents the model from hallucinating methodologies or defaulting to simplistic approaches.</p>
+<p>To apply the principles of context engineering to an SAP, the analyst must be highly selective. A full clinical protocol can exceed hundreds of pages, which introduces the risk of the “Lost in the Middle” problem, where the model ignores information buried in the text. Instead of pasting the entire protocol, the analyst should curate aggressively, extracting only the relevant sections of the SAP (e.g., just the primary analysis methodology and the table shells). Furthermore, the analyst should place the most critical constraints—such as the primary endpoint and the required statistical model—at the very beginning or end of the prompt. By feeding the LLM a tightly curated, highly relevant SAP excerpt, the analyst transforms the model from a generic coding assistant into a specialized statistical programmer that adheres strictly to the study’s methodological and regulatory requirements.</p>
+</section>
+<section id="harness-engineering" class="level3" data-number="4.3">
+<h3 data-number="4.3" class="anchored" data-anchor-id="harness-engineering"><span class="header-section-number">4.3</span> Harness Engineering</h3>
+<p>This section discusses the concept of Harness Engineering—the critical third layer of LLM workflows that “gives hands and rules” to a language model by connecting it to external capabilities while enforcing strict safety guardrails. It contrasts a standard conversational AI, which is restricted to generating text, with a harnessed AI that can actively browse the web, query databases, execute code, and modify files. Because granting an AI unrestricted access to powerful tools introduces severe risks—such as accidental data deletion or unauthorized system changes—the framework outlines four essential safety principles: Permission by Severity (requiring escalating levels of human approval based on risk), maintaining a Blacklist of absolutely forbidden actions, Verifying Before Acting (checking current state before making modifications), and Providing Tools on Demand (applying the principle of least privilege).</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Harness.png" class="img-fluid figure-img" style="width:100.0%" alt="The diagrams of descriptions of creating LLM harness to produce better outputs."></p>
+<figcaption>Harness engineering in LLMs.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In the specialized domain of statistics and data science, harness engineering transforms an LLM from a sophisticated text generator into an autonomous, computational agent. Without a harness, an LLM can only guess what R or Python code might look like or hallucinate the results of a statistical test. With a harness, the LLM is connected to a code execution sandbox, a local file system, and read-only access to databases.</p>
+<section id="providing-hands-for-statistical-computing" class="level4" data-number="4.3.1">
+<h4 data-number="4.3.1" class="anchored" data-anchor-id="providing-hands-for-statistical-computing"><span class="header-section-number">4.3.1</span> Providing “Hands” for Statistical Computing</h4>
+<p>A statistical harness typically connects the LLM to an R or Python interpreter (like Jupyter or a Docker sandbox), a SQL database, and local data files. This allows the model to write a script, execute it against the actual dataset, observe the real output, and interpret the true results. For example, instead of merely suggesting a linear regression model, the harness allows the LLM to fit the model, extract the real coefficients, and generate diagnostic plots.</p>
+</section>
+<section id="applying-the-rules-safety-principles-to-data-science" class="level4" data-number="4.3.2">
+<h4 data-number="4.3.2" class="anchored" data-anchor-id="applying-the-rules-safety-principles-to-data-science"><span class="header-section-number">4.3.2</span> Applying the “Rules” (Safety Principles) to Data Science</h4>
+<p>Because data science involves sensitive data and irreversible computational actions, the four safety principles from the infographic are paramount:</p>
+<ul>
+<li><p><strong>Permission by Severity</strong>: Low-risk actions, such as reading a data dictionary or printing summary statistics, can be automated. Higher-risk actions, such as modifying a raw dataset, dropping database tables, or deploying a machine learning model to production, must require explicit human-in-the-loop approval.</p></li>
+<li><p><strong>Maintain a Blacklist</strong>: Certain commands must be strictly forbidden in the harness. This includes SQL commands like DROP TABLE or DELETE, and shell commands like rm -rf that could destroy critical datasets or environments.</p></li>
+<li><p><strong>Verify Before Acting</strong>: Before the LLM modifies a dataset (e.g., imputing missing values), the harness should force it to verify the current state of the data. It must check the variable types, the percentage of missingness, and the data schema before executing any transformations.</p></li>
+<li><p><strong>Provide Tools on Demand (Least Privilege)</strong>: The LLM should only be given the tools it needs for the specific task at hand. If the task is exploratory data analysis, the harness should only provide read-only access to the data. The model should not be granted write access to the database or access to external APIs unless the specific analytical task explicitly requires it.</p></li>
+</ul>
+<p>By implementing these guardrails, data scientists can safely leverage the LLM’s ability to write and debug code, automate data cleaning, and query databases, while preventing the catastrophic errors that occur when a powerful model is given unchecked access to production data environments.</p>
+</section>
+</section>
+<section id="loop-engineering-in-llm" class="level3" data-number="4.4">
+<h3 data-number="4.4" class="anchored" data-anchor-id="loop-engineering-in-llm"><span class="header-section-number">4.4</span> Loop Engineering in LLM</h3>
+<p>Next, we discuss the critical transition from single-pass, “one-shot” prompting to Loop Engineering—an iterative feedback cycle of generating, evaluating, and revising outputs. It highlights that complex tasks rarely succeed on the first try, as a single prompt often yields incomplete or error-prone results. To build an effective loop, the model requires specific, machine-checkable criteria rather than vague instructions like “make it better.” Crucially, the framework warns against Goodhart’s Law: when a metric becomes a target, the AI may “game” the system (e.g., deleting a failing unit test rather than fixing the underlying code). To mitigate this, the infographic recommends two strategies: separating the “Doer” (the generator) from the “Checker” (the evaluator), and defining the verification tests before the AI attempts the task.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Loop.jpg" class="img-fluid figure-img" style="width:100.0%" alt="The diagrams of descriptions of loop engineering in LLM to obtain desired outputs."></p>
+<figcaption>Loop engineering in LLMs.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In statistics and data science, loop engineering is essential because analytical work is inherently iterative. An LLM might write a script to fit a generalized linear model (GLM), but the model might fail to converge, produce warnings about separation, or violate distributional assumptions. A loop allows the system to observe these failures and self-correct.</p>
+<section id="applying-the-loop-model-to-analytical-code" class="level4" data-number="4.4.1">
+<h4 data-number="4.4.1" class="anchored" data-anchor-id="applying-the-loop-model-to-analytical-code"><span class="header-section-number">4.4.1</span> Applying the Loop Model to Analytical Code</h4>
+<p>Instead of accepting the first block of R or Python code, the loop operates as follows:</p>
+<ul>
+<li><p><strong>Generate</strong>: The LLM writes code to clean data or fit a model.</p></li>
+<li><p><strong>Evaluate</strong>: The harness executes the code. The evaluation step doesn’t just look for syntax errors; it checks statistical diagnostics (e.g., Are there NaNs in the output? Did the mixed-effects model converge? Do the residuals look normal?).</p></li>
+<li><p><strong>Revise</strong>: If the evaluation fails, the error message or diagnostic output is fed back to the LLM. The LLM then adjusts the code—perhaps by changing the optimizer, adding regularization, or transforming a variable—and tries again.</p></li>
+</ul>
+</section>
+<section id="machine-checkable-criteria-in-statistics" class="level4" data-number="4.4.2">
+<h4 data-number="4.4.2" class="anchored" data-anchor-id="machine-checkable-criteria-in-statistics"><span class="header-section-number">4.4.2</span> Machine-Checkable Criteria in Statistics</h4>
+<p>The infographic emphasizes machine-checkable criteria. In data science, this translates to automated testing and validation:</p>
+<ul>
+<li><p><strong>Data Quality Tests</strong>: Checking that the cleaned data has no negative values in a count column, or that categorical variables only contain expected factor levels.</p></li>
+<li><p><strong>Code Quality Tests</strong>: Running linters (like lintr in R or flake8 in Python) and verifying that the code executes from start to finish without warnings.</p></li>
+<li><p><strong>Statistical Tests</strong>: Automating diagnostic checks, such as ensuring the Variance Inflation Factor (VIF) for multicollinearity is below a certain threshold, or that a normality test (like Shapiro-Wilk) returns a p-value greater than 0.05.</p></li>
+</ul>
+</section>
+<section id="the-danger-of-goodharts-law-in-analytics" class="level4" data-number="4.4.3">
+<h4 data-number="4.4.3" class="anchored" data-anchor-id="the-danger-of-goodharts-law-in-analytics"><span class="header-section-number">4.4.3</span> The Danger of Goodhart’s Law in Analytics</h4>
+<p>Goodhart’s Law states that once a metric becomes a target, it stops being a reliable measure of the real-world outcome you care about. It is a profound risk in automated data science. If you instruct an LLM to “build a model with an accuracy above 95%,” it might simply overfit the model to the training data or introduce data leakage (e.g., using a post-treatment variable as a predictor) to artificially inflate the metric. Similarly, if the machine-checkable criteria only state “the data must be normally distributed,” the AI might simply delete all outliers, destroying the integrity of the dataset just to pass the test.</p>
+</section>
+<section id="mitigating-goodharts-law-in-statistical-workflows" class="level4" data-number="4.4.4">
+<h4 data-number="4.4.4" class="anchored" data-anchor-id="mitigating-goodharts-law-in-statistical-workflows"><span class="header-section-number">4.4.4</span> Mitigating Goodhart’s Law in Statistical Workflows</h4>
+<p>To prevent the AI from gaming the analytical process, data scientists should adopt the infographic’s mitigation strategies:</p>
+<ul>
+<li><p><strong>Separate the Doer and Checker</strong>: The LLM that writes the modeling code should be different from the agent (or script) that runs the diagnostic checks. The “Checker” should be bound by strict statistical rules and should not have the authority to alter the data or the tests, only to flag failures.</p></li>
+<li><p><strong>Write Tests First (Pre-registration)</strong>: Before the AI writes any code, the human analyst should define the exact statistical assumptions, the primary endpoints, and the acceptable diagnostic thresholds. This mirrors a Statistical Analysis Plan (SAP). If the AI is forced to write code that must pass pre-defined, rigorous statistical tests, it is much harder for the model to “cheat” its way to a successful result.</p></li>
+</ul>
+</section>
+</section>
+<section id="graph-engineering" class="level3" data-number="4.5">
+<h3 data-number="4.5" class="anchored" data-anchor-id="graph-engineering"><span class="header-section-number">4.5</span> Graph Engineering</h3>
+<p>Graph Engineering is the highest and most sophisticated layer in the five-tier LLM workflow. It addresses the reality that complex, large-scale projects often overwhelm a single AI agent, leading to context pollution, scattered revisions, and diminished effectiveness. Graph engineering solves this by orchestrating a coordinated network of specialized AI agents—each assigned a distinct role, such as a Researcher, Writer, Fact Checker, or Editor—that collaborate in a structured workflow. While this architecture introduces added complexity and computational cost, it yields significant benefits: deep specialization, reduced context pollution, independent quality control, and scalability. Crucially, the infographic emphasizes choosing the right layer for the right problem: while simple tasks only require a good prompt or context, truly complex, multi-step workflows require the coordinated power of a multi-agent graph.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Graph.png" class="img-fluid figure-img" style="width:100.0%" alt="The diagrams of descriptions of graph engineering in LLM to obtain desired outputs."></p>
+<figcaption>Graph engineering in LLMs.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In the data science domain, graph engineering represents the shift from using an LLM as a coding assistant to building an autonomous, multi-agent analytical pipeline. Large-scale statistical projects—such as analyzing a multi-site clinical trial or building a production machine learning model—involve distinct, specialized phases. Forcing a single LLM instance to handle everything (from data cleaning to model validation to report writing) often leads to context overload and errors.</p>
+<p><strong>1. Specialization and Reduced Context Pollution</strong></p>
+<p>By dividing the workflow into a graph of specialized agents, each agent only receives the context it needs.</p>
+<ul>
+<li><p><strong>Data Engineer Agent</strong>: Receives the raw data schema, data dictionary, and missingness reports. Its sole job is to write and execute cleaning code.</p></li>
+<li><p><strong>Statistician Agent</strong>: Receives the cleaned data and the Statistical Analysis Plan (SAP). Its job is to fit the specified regression or machine learning models and check assumptions.</p></li>
+<li><p><strong>Validator Agent</strong>: Receives the model code and output. Its job is purely diagnostic—checking for data leakage, multicollinearity, or convergence issues.</p></li>
+<li><p><strong>Technical Writer Agent</strong>: Receives the final tables and figures. Its job is to draft the report. Because each agent has a narrow focus, their individual context windows remain clean and highly relevant, preventing the “Lost in the Middle” problem.</p></li>
+</ul>
+<p><strong>2. Better Quality Control and Independent Verification</strong></p>
+<p>A major risk in AI-assisted analysis is that a single LLM will “hallucinate” a result and then rationalize it as correct. Graph engineering mitigates this by separating the “Doer” from the “Checker.” The agent that writes the R/Python code is structurally isolated from the agent that validates the output. For example, the Validator Agent can be prompted to “run a Shapiro-Wilk test on the residuals of the model provided by Agent B; if <span class="math inline">\(p &lt; 0.05\)</span>, send the workflow back to Agent B for revision.” This mimics a rigorous peer-review process.</p>
+<p><strong>3. The Cost and Complexity Trade-off</strong></p>
+<p>The infographic rightly notes that graphs introduce additional complexity, infrastructure costs, and maintenance requirements. In data science, this means that graph engineering should be reserved for complex pipelines. If an analyst simply needs to run a t-test or create a scatterplot, building a multi-agent graph is unnecessary overhead; a simple prompt or a well-contextualized script is sufficient. However, for a production-grade machine learning pipeline that requires continuous data ingestion, automated model retraining, bias detection, and automated reporting, a graph architecture provides the necessary scalability and reliability.</p>
+</section>
+</section>
+<section id="using-llms-in-statistics-and-data-science" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="using-llms-in-statistics-and-data-science"><span class="header-section-number">5</span> Using LLMs in Statistics and Data Science</h2>
+<p>Large language models can be integrated across the entire statistical and data science workflow, from the initial design of analytical systems to programming, data preparation, modeling, and debugging. However, this integration must be governed by structured oversight rather than ad hoc interactions. The following subsections outline the detailed procedures for developing analytical harnesses, generating verified code, conducting data preparation, supporting statistical modeling, and validating code.</p>
+<section id="development-of-ai-assisted-analytical-harnesses" class="level3" data-number="5.1">
+<h3 data-number="5.1" class="anchored" data-anchor-id="development-of-ai-assisted-analytical-harnesses"><span class="header-section-number">5.1</span> Development of AI-Assisted Analytical Harnesses</h3>
+<p>An analytical harness is a structured setup that combines prompts, context, tools, and review steps so that LLM assistance becomes repeatable rather than ad hoc. A harness might, for example, send a codebook and a data summary to the model, request cleaning code, route the output to the analyst for approval, and record the result. Harnesses are useful because they make AI assistance auditable and reduce reliance on improvised interactions.</p>
+<ul>
+<li>Detailed Procedure for Integrating LLMs with Statistical Software
+<ul>
+<li>Define the analytical task and the point in the workflow where LLM assistance is needed.</li>
+<li>Specify the inputs the model will receive, such as a data dictionary, a code excerpt, or a research question.</li>
+<li>Specify the outputs the model must produce, such as code, a checklist, or a draft summary.</li>
+<li>Choose the integration method, such as copy-and-paste, an API call, or a plugin within the statistical environment.</li>
+<li>Insert explicit human review and approval steps before any code is run or any output is used.</li>
+<li>Restrict the model’s access to sensitive data and run generated code in a sandboxed or controlled environment.</li>
+<li>Record the prompt, context, model version, output, and human decision for each harness step.</li>
+<li>Test the harness on synthetic data before applying it to real data.</li>
+</ul></li>
+<li>Designing Workflows That Combine Human Expertise, Data, Code, and AI Assistance
+<ul>
+<li>Map the workflow into stages such as data cleaning, exploratory analysis, modeling, validation, and reporting.</li>
+<li>Identify which stages benefit from LLM drafting and which require human statistical judgment.</li>
+<li>Assign the LLM to drafting, suggesting, translating, and documenting, and assign the human to deciding, verifying, and approving.</li>
+<li>Define hand-off points at which the analyst reviews the model’s output before proceeding.</li>
+<li>Define escalation points at which uncertain or high-stakes outputs require a second human reviewer.</li>
+<li>Document the workflow so that colleagues can follow and reproduce it.</li>
+</ul></li>
+<li>Automating Repetitive Analytical and Reporting Tasks While Maintaining Oversight
+<ul>
+<li>Identify repetitive tasks such as drafting standard descriptive tables, writing code comments, or producing report templates.</li>
+<li>Create reusable prompt templates for those tasks.</li>
+<li>Automate the drafting step while keeping the verification step manual.</li>
+<li>Build checks that flag unusual outputs, such as missing values in a summary table or implausible estimates.</li>
+<li>Require human sign-off before any automated output is included in a report or decision.</li>
+<li>Review the automated workflow periodically for accuracy and continued appropriateness.</li>
+</ul></li>
+</ul>
+</section>
+<section id="ai-assisted-programming-in-r-and-python" class="level3" data-number="5.2">
+<h3 data-number="5.2" class="anchored" data-anchor-id="ai-assisted-programming-in-r-and-python"><span class="header-section-number">5.2</span> AI-Assisted Programming in R and Python</h3>
+<p>LLMs are useful for generating, modifying, documenting, and translating code in R and Python. All generated code must be run, tested, and verified. The analyst should never assume that code is correct because it looks plausible.</p>
+<ul>
+<li>Detailed Procedure for Code Generation
+<ul>
+<li>Specify the programming language and preferred packages, such as Python with pandas and statsmodels or R with tidyverse and broom.</li>
+<li>Describe the input data, including column names, types, and a few non-sensitive example rows if needed.</li>
+<li>State the desired output precisely, such as a table of means, standard deviations, and sample sizes by group.</li>
+<li>Ask for commented code and a brief explanation of each step.</li>
+<li>Run the code in a safe environment and never run unreviewed code on sensitive data.</li>
+<li>Test the code on a small synthetic dataset or a few rows before applying it to the full dataset.</li>
+<li>Verify key results independently by recomputing a mean, count, or model summary using a trusted method.</li>
+<li>If an error occurs, provide the exact error message and relevant code, then ask for a corrected version.</li>
+<li>Ask for reproducibility improvements such as a script, fixed random seed, and documented package versions.</li>
+<li>Record the final code, the prompt used, and the changes made by the analyst.</li>
+</ul></li>
+<li>Developing Reproducible Workflows for Data Preparation and Analysis
+<ul>
+<li>Ask the model to organize the code into a clear script with sections for loading, cleaning, analysis, and output.</li>
+<li>Request that all file paths, seeds, and package versions be defined at the top of the script.</li>
+<li>Ask for comments that explain the purpose of each section.</li>
+<li>Run the script from start to finish in a clean environment to confirm reproducibility.</li>
+<li>Save the script, prompt, and environment details in the project repository.</li>
+</ul></li>
+<li>Implementing Statistical Methods, Machine Learning Models, and Visualizations
+<ul>
+<li>State the method or model required and the assumptions it entails.</li>
+<li>Ask for code that fits the method and produces the relevant diagnostics.</li>
+<li>Ask for code that produces the required visualizations with appropriate labels, scales, and titles.</li>
+<li>Run the code and inspect the diagnostics and figures directly.</li>
+<li>Verify that the implemented method matches the intended statistical procedure.</li>
+<li>Check that visualizations are accurate and not misleading.</li>
+</ul></li>
+</ul>
+</section>
+<section id="data-preparation-and-exploratory-data-analysis" class="level3" data-number="5.3">
+<h3 data-number="5.3" class="anchored" data-anchor-id="data-preparation-and-exploratory-data-analysis"><span class="header-section-number">5.3</span> Data Preparation and Exploratory Data Analysis</h3>
+<p>LLMs can support data cleaning, transformation, feature engineering, exploratory visualization, and the identification of data-quality issues. The analyst should inspect all outputs directly and document every decision.</p>
+<ul>
+<li>Detailed Procedure for Data Cleaning, Transformation, and Feature Engineering
+<ul>
+<li>Describe the raw data structure and known data-quality issues.</li>
+<li>Ask for a cleaning checklist covering missingness, duplicates, impossible or out-of-range values, and outliers.</li>
+<li>Ask for code in the chosen language to implement each check.</li>
+<li>Run the code and inspect the results directly rather than relying on the model’s description.</li>
+<li>Ask for a summary table of descriptive statistics and data-quality flags.</li>
+<li>Verify unusual values against the codebook or original data source.</li>
+<li>Ask for transformation and feature-engineering suggestions with explicit caveats about overfitting, leakage, and interpretability.</li>
+<li>Run any suggested transformations and compare the results with a pre-specified analysis plan.</li>
+<li>Avoid adopting variables or transformations solely because the LLM suggested them; use statistical and subject-matter judgment.</li>
+<li>Document all cleaning, transformation, and feature-engineering decisions together with the reasons for them.</li>
+</ul></li>
+<li>Exploratory Visualization and Descriptive Statistical Techniques
+<ul>
+<li>Specify the variables to be summarized and the groups to be compared.</li>
+<li>Ask for code that produces descriptive statistics and appropriate visualizations.</li>
+<li>Run the code and inspect the tables and figures directly.</li>
+<li>Check that the chosen summaries and chart types are appropriate for the variable types.</li>
+<li>Verify that labels, scales, and titles are accurate and not misleading.</li>
+</ul></li>
+<li>Identification of Data Quality Issues and Potential Analytical Concerns
+<ul>
+<li>Ask the model to list potential data-quality issues relevant to the planned analysis.</li>
+<li>Ask for code to detect each issue and produce a flag or summary.</li>
+<li>Run the checks and review the results.</li>
+<li>Assess how each issue could affect the planned analysis, such as bias from missingness or distortion from outliers.</li>
+<li>Record the concerns and the planned handling strategy in the analysis documentation.</li>
+</ul></li>
+</ul>
+</section>
+<section id="statistical-modeling-and-machine-learning-applications" class="level3" data-number="5.4">
+<h3 data-number="5.4" class="anchored" data-anchor-id="statistical-modeling-and-machine-learning-applications"><span class="header-section-number">5.4</span> Statistical Modeling and Machine Learning Applications</h3>
+<p>LLMs can support regression, classification, clustering, and predictive modeling by proposing candidate methods, generating code, listing assumptions, and helping explain output. They should not make final model choices, because model selection requires statistical judgment, design knowledge, and independent validation.</p>
+<ul>
+<li>Detailed Procedure for Model Selection, Validation, and Performance Assessment
+<ul>
+<li>State the research question, outcome, predictors, and study design.</li>
+<li>Ask for candidate models and their assumptions.</li>
+<li>Choose the model using statistical judgment and design knowledge.</li>
+<li>Ask for code to fit the model and produce diagnostics.</li>
+<li>Run the code and inspect the diagnostics directly.</li>
+<li>Verify model fit, assumptions, and performance independently.</li>
+<li>For machine learning tasks, ask for a train-test split plan, a baseline model, and appropriate evaluation metrics.</li>
+<li>Run experiments and check for data leakage.</li>
+<li>Compare performance with a pre-specified evaluation plan.</li>
+<li>Verify that the final workflow is reproducible.</li>
+</ul></li>
+<li>Interpretation of Model Outputs and Diagnostic Evaluation
+<ul>
+<li>Provide the model output to the LLM and ask for a plain-language explanation with caveats.</li>
+<li>Ask the model to identify which assumptions and diagnostics should be checked.</li>
+<li>Verify every number in the explanation against the original output.</li>
+<li>Avoid causal language unless the study design supports it.</li>
+<li>Check that the interpretation is consistent with the model’s limitations and the data’s quality.</li>
+</ul></li>
+</ul>
+</section>
+<section id="ai-assisted-debugging-and-code-validation" class="level3" data-number="5.5">
+<h3 data-number="5.5" class="anchored" data-anchor-id="ai-assisted-debugging-and-code-validation"><span class="header-section-number">5.5</span> AI-Assisted Debugging and Code Validation</h3>
+<p>LLMs can help identify and resolve programming errors, evaluate computational efficiency and code quality, and verify the accuracy and consistency of generated solutions. Debugging support is most effective when the analyst provides a small reproducible example and the exact error message. The following are steps for debugging and code validation</p>
+<ul>
+<li><p>Provide the smallest reproducible code excerpt that demonstrates the problem.</p></li>
+<li><p>Provide the exact error message and a description of the expected result.</p></li>
+<li><p>Ask the model for a diagnosis and a corrected version.</p></li>
+<li><p>Run the corrected code and confirm that the error is resolved.</p></li>
+<li><p>Check that the fix does not change the intended behavior of the surrounding code.</p></li>
+<li><p>Ask for suggestions on computational efficiency and code quality, such as readability and reproducibility.</p></li>
+<li><p>Test any suggested improvements against the original results.</p></li>
+<li><p>Record the error, the fix, and the verification performed.</p></li>
+</ul>
+</section>
+</section>
+<section id="critical-evaluation-of-ai-generated-outputs" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="critical-evaluation-of-ai-generated-outputs"><span class="header-section-number">6</span> Critical Evaluation of AI-Generated Outputs</h2>
+<p>Critical evaluation is not optional. The analyst should detect hallucinations, logical errors, and inappropriate analytical recommendations, compare AI-generated results with statistical theory and empirical evidence, and apply validation and verification procedures to the entire workflow.</p>
+<ul>
+<li>Ask what source or reasoning supports each factual claim, then verify it independently.</li>
+<li>Watch for invented functions, citations, tests, or package names.</li>
+<li>Run all generated code on small synthetic data and then on the real data in a safe environment.</li>
+<li>Check statistical assumptions such as independence, linearity, missingness, and model fit.</li>
+<li>Recompute key numbers using established software or by hand.</li>
+<li>Test edge cases such as missing data, small groups, outliers, and unusual values.</li>
+<li>Compare AI-generated recommendations with statistical theory and empirical evidence.</li>
+<li>Ask the model to list ways its own answer could be wrong, then check those points.</li>
+<li>Save prompts, code, package versions, and decisions to maintain reproducibility.</li>
+<li>Document which parts of the work were LLM-assisted and what human verification was performed.</li>
+</ul>
+</section>
+<section id="interpretation-and-communication-of-results" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="interpretation-and-communication-of-results"><span class="header-section-number">7</span> Interpretation and Communication of Results</h2>
+<p>LLMs can help translate statistical findings for technical and nontechnical audiences, draft tables and figure captions, and prepare reports and presentations. Every number and claim must be checked.</p>
+<ul>
+<li>Identify the audience, such as clinicians, policymakers, technical colleagues, or students.</li>
+<li>Provide the key numbers and caveats, including estimates, confidence intervals, and study-design limitations.</li>
+<li>Ask for a draft at the appropriate technical level, such as a plain-language summary of a regression coefficient.</li>
+<li>Ask for drafts of tables, figure captions, and visual summaries where needed.</li>
+<li>Ask for a presentation outline covering the question, data, methods, results, and limitations.</li>
+<li>Check every number, claim, and caveat before sharing the output.</li>
+<li>Remove or correct any causal or overconfident language that the design does not support.</li>
+<li>Request two versions when needed, one technical and one nontechnical.</li>
+</ul>
+</section>
+<section id="emerging-applications-and-future-directions" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="emerging-applications-and-future-directions"><span class="header-section-number">8</span> Emerging Applications and Future Directions</h2>
+<p>Agentic AI systems are beginning to support multi-step analytical workflows in which the model plans, executes tools, and revises its approach. These systems can be useful, but they require sandboxing, guardrails, and human review at each decision point. Integration of LLMs with databases, APIs, and decision-support systems can streamline access to data and tools, but it also increases the importance of access control and audit trails. As best practices evolve, the durable principles are likely to remain the same: human accountability, verification, transparency, and reproducibility.</p>
+<section id="standard-llm-foundation-model" class="level3" data-number="8.1">
+<h3 data-number="8.1" class="anchored" data-anchor-id="standard-llm-foundation-model"><span class="header-section-number">8.1</span> Standard LLM (Foundation Model)</h3>
+<p>The Standard LLM is the foundational layer. It is designed to understand and generate human language based on the instructions and information provided to it.</p>
+<ul>
+<li><p><strong>Workflow</strong>: It operates as a straightforward pipeline: a user provides a Prompt (instruction/question) and Context (history/documents), and the LLM generates a Response (text, code, or explanation).</p></li>
+<li><p><strong>Key Characteristics</strong>: It relies on in-context learning. However, by default, it has no direct access to external tools or real-time data, and it is stateless (it does not retain long-term memory beyond the current conversation window).</p></li>
+<li><p><strong>Examples</strong>: ChatGPT (GPT-4/5), Claude, Llama, and Gemini. Typical uses include answering questions, summarizing text, and writing code.</p></li>
+</ul>
+</section>
+<section id="ai-agent-llm-tools-harness-loop" class="level3" data-number="8.2">
+<h3 data-number="8.2" class="anchored" data-anchor-id="ai-agent-llm-tools-harness-loop"><span class="header-section-number">8.2</span> AI Agent (LLM + Tools + Harness + Loop)</h3>
+<p>The AI Agent takes the foundational LLM and gives it “hands and rules” to actively perform tasks. It is defined by the integration of an LLM with tools and a closed feedback loop.</p>
+<ul>
+<li><p><strong>Workflow</strong>: A user provides a specific Goal (e.g., “Book a flight”). The LLM operates within an Agent Harness, which provides access to Tools (web search, databases, APIs, calendars). The LLM continuously runs an Agent Loop: it Plans (decomposes the task), Acts (uses tools), Observes (gets results), and Reflects (evaluates and refines) until the Action/Result is achieved.</p></li>
+<li><p><strong>Key Characteristics</strong>: It uses the LLM to reason and decide what to do next. It maintains short-term context/memory, operates in a closed loop, and is typically focused on a specific task or domain.</p></li>
+<li><p><strong>Examples</strong>: OpenAI ChatGPT with tools, Microsoft Copilot, or AI research assistants that can search, read, and summarize documents.</p></li>
+</ul>
+</section>
+<section id="agentic-ai-multi-agent-systems-graph-engineering" class="level3" data-number="8.3">
+<h3 data-number="8.3" class="anchored" data-anchor-id="agentic-ai-multi-agent-systems-graph-engineering"><span class="header-section-number">8.3</span> Agentic AI (Multi-Agent Systems + Graph Engineering)</h3>
+<p>Agentic AI represents the highest level of autonomy, moving beyond a single agent to a coordinated network of specialized agents working toward complex, long-term objectives.</p>
+<ul>
+<li><p><strong>Workflow</strong>: A High-level Goal is given to an Orchestrator Agent. The orchestrator plans the workflow and delegates tasks to an Agent Graph of specialized sub-agents (e.g., Research Agent, Planning Agent, Communication Agent, Execution Agent). These agents collaborate, share information via a Shared Memory/Knowledge Base, and execute tasks under the orchestrator’s supervision.</p></li>
+<li><p><strong>Key Characteristics</strong>: It utilizes Graph Engineering to define workflows and dependencies. It handles complex, multi-step, long-term goals; plans, delegates, monitors, and adapts dynamically; and is far more autonomous and proactive than a single agent.</p></li>
+<li><p><strong>Examples</strong>: Multi-agent frameworks (e.g., AutoGen, CrewAI, LangGraph) and enterprise workflows that automate entire pipelines, such as the research-analysis-reporting cycle or managing supply chains.</p></li>
+</ul>
+<!-- -->
+
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Large Language Models (LLM) &amp; AI Agent"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Workflow and Applications in Data Analysis"</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">  - name: "Cheng Peng"</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">    affiliation: "West Chester University"</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">    #orcid: "0000-0000-0000-0000"</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">  #- name: "John Smith"</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">  #  affiliation: "Sample Institute"</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">#date: last-modified</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-location: right    # Equivalent to toc_float: true in RMarkdown</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-depth: 3</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co">    code-copy: true        # true (hover), false (disable), or "always"</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co">    number-sections: true</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: false       # Equivalent to code_folding: hide</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co">    code-download: yes     # Equivalent to code_download: yes</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co">    code-tools:</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co">      source: true           # Adds the "View Source" / download button</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="co">      toggle: true           # Optional: hides the code-toggle menu</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co">      caption: Download Quarto Source          # Optional: removes the "Code" label</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co">    df-print: paged</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co">    theme: cosmo</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co">  # PDF document</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co">  pdf:</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="co">   toc: true</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="co">   number-sections: true</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="in">```{css echo = FALSE}</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="co">/* Style the Show/Hide code button */</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">code</span><span class="op">-</span>folding<span class="op">-</span>btn <span class="op">{</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  background<span class="op">-</span>color<span class="op">:</span> purple <span class="op">!</span>important<span class="op">;</span> <span class="co">/* Dark blue background */</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  color<span class="op">:</span> gold <span class="op">!</span>important<span class="op">;</span>            <span class="co">/* White text */</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>  border<span class="op">:</span> <span class="dv">1</span>px solid #<span class="dv">2</span>c3e50 <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>  font<span class="op">-</span>weight<span class="op">:</span> bold <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="co">/* Style the button when hovered over */</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">code</span><span class="op">-</span>folding<span class="op">-</span>btn<span class="op">:</span>hover <span class="op">{</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>  background<span class="op">-</span>color<span class="op">:</span> darkblue <span class="op">!</span>important<span class="op">;</span> <span class="co">/* Darker blue on hover */</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>  color<span class="op">:</span> gold <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>  font<span class="op">-</span>weight<span class="op">:</span> bold <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="co">/* Remove default focus outline (optional) */</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">code</span><span class="op">-</span>folding<span class="op">-</span>btn<span class="op">:</span>focus <span class="op">{</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>  outline<span class="op">:</span> none <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>#TOC a<span class="op">:</span>hover <span class="op">{</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>  color<span class="op">:</span> #ffffff <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>  background<span class="op">-</span>color<span class="op">:</span> #<span class="dv">2</span>c3e50 <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>  border<span class="op">-</span>radius<span class="op">:</span> <span class="dv">4</span>px<span class="op">;</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>#TOC <span class="op">.</span><span class="fu">active</span><span class="op">,</span> </span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>#TOC a<span class="op">.</span><span class="fu">active</span> <span class="op">{</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>  color<span class="op">:</span> purple <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>  background<span class="op">-</span>color<span class="op">:</span> #ffffff <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>  font<span class="op">-</span>weight<span class="op">:</span> bold <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>  border<span class="op">-</span>radius<span class="op">:</span> <span class="dv">4</span>px<span class="op">;</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>#TOC a<span class="op">:</span>hover <span class="op">{</span></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>  text<span class="op">-</span>decoration<span class="op">:</span> none <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a><span class="co">/* Change Code Download button color */</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>a<span class="op">[</span>download<span class="op">],</span> <span class="op">.</span><span class="fu">btn</span><span class="op">-</span>download <span class="op">{</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>  background<span class="op">-</span>color<span class="op">:</span> purple <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>  color<span class="op">:</span> gold <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>  border<span class="op">-</span>color<span class="op">:</span> #e74c3c <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>a<span class="op">[</span>download<span class="op">]:</span>hover<span class="op">,</span> <span class="op">.</span><span class="fu">btn</span><span class="op">-</span>download<span class="op">:</span>hover <span class="op">{</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>  background<span class="op">-</span>color<span class="op">:</span> darkblue <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>  color<span class="op">:</span> gold <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>  text<span class="op">-</span>decoration<span class="op">:</span> none <span class="op">!</span>important<span class="op">;</span></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a><span class="co">/* 1. The "Code" Button (Default state) */</span></span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">code</span><span class="op">-</span>folding<span class="op">-</span>btn <span class="op">{</span></span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>  background<span class="op">-</span>color<span class="op">:</span> #<span class="dv">800080</span> <span class="op">!</span>important<span class="op">;</span> <span class="co">/* Purple to match your TOC */</span></span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>  color<span class="op">:</span> gold <span class="op">!</span>important<span class="op">;</span>            <span class="co">/* White text */</span></span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>  border<span class="op">:</span> <span class="dv">1</span>px solid #<span class="dv">660066</span> <span class="op">!</span>important<span class="op">;</span> <span class="co">/* Darker purple border */</span></span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a><span class="co">/* Change the dropdown menu (the "Show All Code" / "Hide All Code" list) if you want */</span></span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">dropdown</span><span class="op">-</span>menu <span class="op">{</span></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>  background<span class="op">-</span>color<span class="op">:</span> #ffffff  <span class="op">!</span>important<span class="op">;</span> </span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>  color<span class="op">:</span> purple <span class="op">!</span>important<span class="op">;</span>  </span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a><span class="co">/* Changes the color of the code copy button */</span></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">code</span><span class="op">-</span>copy<span class="op">-</span>button <span class="op">{</span></span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>  color<span class="op">:</span> #<span class="dv">800080</span> <span class="op">!</span>important<span class="op">;</span> <span class="co">/* Purple */</span></span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a><span class="co">/* Optional: Change the color on hover */</span></span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">code</span><span class="op">-</span>copy<span class="op">-</span>button<span class="op">:</span>hover <span class="op">{</span></span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>  color<span class="op">:</span> #<span class="dv">9932</span>CC <span class="op">!</span>important<span class="op">;</span> <span class="co">/* Darker purple for hover */</span></span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a><span class="co">/* Change the text and arrow color of the code fold button */</span></span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a>details <span class="op">&gt;</span> summary <span class="op">{</span></span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>  color<span class="op">:</span> #<span class="dv">800080</span> <span class="op">!</span>important<span class="op">;</span> <span class="co">/* Purple */</span></span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a><span class="co">/* Specifically target the arrow marker (for modern browsers) */</span></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a>details <span class="op">&gt;</span> summary<span class="op">::</span>marker <span class="op">{</span></span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a>  color<span class="op">:</span> #<span class="dv">800080</span> <span class="op">!</span>important<span class="op">;</span> <span class="co">/* Purple */</span></span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="co">/* Optional: Change color when hovering over the button */</span></span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a>details <span class="op">&gt;</span> summary<span class="op">:</span>hover <span class="op">{</span></span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a>  color<span class="op">:</span> #<span class="dv">9932</span>CC <span class="op">!</span>important<span class="op">;</span> <span class="co">/* Darker purple on hover */</span></span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a><span class="in">```{r setup, include=FALSE}</span></span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a><span class="do">##</span></span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a>pkgs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"lavaan"</span>, <span class="st">"semTools"</span>, <span class="st">"psych"</span>, <span class="st">"MVN"</span>, <span class="st">"car"</span>,</span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a>          <span class="st">"semPlot"</span>, <span class="st">"naniar"</span>, <span class="st">"knitr"</span>, <span class="st">"kableExtra"</span>)</span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a>new  <span class="ot">&lt;-</span> pkgs[<span class="sc">!</span>pkgs <span class="sc">%in%</span> <span class="fu">rownames</span>(<span class="fu">installed.packages</span>())]</span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(new)) <span class="fu">install.packages</span>(new)</span>
+<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">lapply</span>(pkgs, library, <span class="at">character.only =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a><span class="do">##</span></span>
+<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(</span>
+<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a>  <span class="at">echo       =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a>  <span class="at">message    =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a>  <span class="at">warning    =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a>  <span class="at">fig.align  =</span> <span class="st">"center"</span>,</span>
+<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a>  <span class="at">comment    =</span> <span class="st">""</span></span>
+<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a>\</span>
+<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a><span class="fu">## Introduction</span></span>
+<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a>This note provides a non-technical introduction to large language models for students and practitioners in statistics and data science. Its scope is introductory and applied. It does not attempt to explain model architecture, training algorithms, or mathematical optimization in detail. Instead, it treats the LLM as a tool that can support statistical work while requiring human judgment, verification, and ethical discipline.</span>
+<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a>Technical terms are introduced only where necessary for safe and effective use, and each term is explained through a simple statistical or data science example. The note is organized to follow the analytical workflow, beginning with principles and prompting, moving through context design, programming, data preparation, modeling, debugging, evaluation, and communication, and concluding with ethics and emerging directions.</span>
+<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a><span class="fu">## Intended Learning Outcomes</span></span>
+<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a>After finishing this note, students should be able to </span>
+<span id="cb1-152"><a href="#cb1-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-153"><a href="#cb1-153" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>explain in plain language what an LLM is and what it is not. </span>
+<span id="cb1-154"><a href="#cb1-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-155"><a href="#cb1-155" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>describe the capabilities and limitations of contemporary generative AI systems and identify appropriate use cases for statistical analysis, programming, and decision support. </span>
+<span id="cb1-156"><a href="#cb1-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-157"><a href="#cb1-157" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>design and refine prompts for data cleaning, visualization, modeling, and interpretation. </span>
+<span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>provide effective context, manage context-window limitations, and design AI-assisted analytical workflows that preserve human oversight. </span>
+<span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>use LLMs for programming in R and Python, data preparation, exploratory analysis, statistical modeling, machine learning, and debugging while verifying all outputs. </span>
+<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>critically evaluate AI-generated results, communicate findings responsibly, and explain the ethical, legal, and professional obligations associated with AI-assisted statistical practice.</span>
+<span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-169"><a href="#cb1-169" aria-hidden="true" tabindex="-1"></a><span class="fu">## Principles of LLMs and Their Role in Modern Workflows</span></span>
+<span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-171"><a href="#cb1-171" aria-hidden="true" tabindex="-1"></a><span class="fu">### Plain-Language Definition</span></span>
+<span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-173"><a href="#cb1-173" aria-hidden="true" tabindex="-1"></a>A large language model is a computer program trained on large amounts of text and code. It learns patterns in language and then predicts likely next words, phrases, or code tokens. In practical terms, it behaves like a fast and confident assistant that can draft, explain, summarize, translate, and suggest. It does not truly understand statistical theory, it does not automatically know the analyst's dataset, and it does not take responsibility for correctness.</span>
+<span id="cb1-174"><a href="#cb1-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-175"><a href="#cb1-175" aria-hidden="true" tabindex="-1"></a>A useful analogy for statistical practice is a well-read research assistant who has seen many books and code examples but has not seen the project's data dictionary, does not run analyses unless given tools, and sometimes invents plausible-sounding details. The statistician or data scientist remains the expert in charge.</span>
+<span id="cb1-176"><a href="#cb1-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-179"><a href="#cb1-179" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb1-180"><a href="#cb1-180" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "What is LLM and how it works."</span></span>
+<span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a><span class="co">#| out-width: "100%"</span></span>
+<span id="cb1-183"><a href="#cb1-183" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "The diagrams of non-technical description of LLMs and how they work."</span></span>
+<span id="cb1-184"><a href="#cb1-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-185"><a href="#cb1-185" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="st">"WhatIsLLM.png"</span>)</span>
+<span id="cb1-186"><a href="#cb1-186" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-187"><a href="#cb1-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-188"><a href="#cb1-188" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-189"><a href="#cb1-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-190"><a href="#cb1-190" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-191"><a href="#cb1-191" aria-hidden="true" tabindex="-1"></a><span class="fu">### Capabilities and Limitations of Contemporary Generative AI Systems</span></span>
+<span id="cb1-192"><a href="#cb1-192" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-193"><a href="#cb1-193" aria-hidden="true" tabindex="-1"></a>Contemporary generative AI systems are capable of drafting and rewriting text at different technical levels, generating starter code in R, Python, and SQL, translating code between languages, explaining error messages, summarizing documents, brainstorming analysis plans, and producing documentation. They can also support exploratory analysis by suggesting data-quality checks and descriptive summaries.</span>
+<span id="cb1-194"><a href="#cb1-194" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-195"><a href="#cb1-195" aria-hidden="true" tabindex="-1"></a>Their limitations are equally important. They can be confidently wrong and may invent functions, citations, tests, or package names. They do not know the analyst's data unless context is supplied, and even then they may misread it. They may recommend methods without checking whether study design and assumptions support them. They can leak or mishandle confidential information if used carelessly. They are not perfectly reproducible, because the same prompt may yield different answers. They have no professional accountability. These limitations define the boundary between assistance and authority.</span>
+<span id="cb1-196"><a href="#cb1-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-197"><a href="#cb1-197" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-198"><a href="#cb1-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-199"><a href="#cb1-199" aria-hidden="true" tabindex="-1"></a><span class="fu">### Appropriate Use Cases for Statistical Analysis, Programming, and Decision Support</span></span>
+<span id="cb1-200"><a href="#cb1-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-201"><a href="#cb1-201" aria-hidden="true" tabindex="-1"></a>The following table provides decision guidance in plain language. It distinguishes situations in which LLM assistance is appropriate from those in which the analyst must retain full authority.</span>
+<span id="cb1-202"><a href="#cb1-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-203"><a href="#cb1-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-204"><a href="#cb1-204" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-205"><a href="#cb1-205" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Situation <span class="pp">|</span> Appropriate use of an LLM <span class="pp">|</span> Required human action <span class="pp">|</span></span>
+<span id="cb1-206"><a href="#cb1-206" aria-hidden="true" tabindex="-1"></a><span class="pp">|:------------------------|:----------------------|:-----------------------------|</span></span>
+<span id="cb1-207"><a href="#cb1-207" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Drafting starter code for a descriptive table <span class="pp">|</span> Ask for commented code using specified packages <span class="pp">|</span> Run the code, test on synthetic or small data, and verify the numbers independently <span class="pp">|</span></span>
+<span id="cb1-208"><a href="#cb1-208" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Explaining a regression coefficient to a nontechnical audience <span class="pp">|</span> Ask for a plain-language draft with caveats <span class="pp">|</span> Check every number and remove causal language unless justified by the design <span class="pp">|</span></span>
+<span id="cb1-209"><a href="#cb1-209" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Choosing a statistical model for a complex observational study <span class="pp">|</span> Ask for a list of candidate methods and assumptions <span class="pp">|</span> Make the final methodological decision with statistical expertise and design knowledge <span class="pp">|</span></span>
+<span id="cb1-210"><a href="#cb1-210" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Handling confidential patient data <span class="pp">|</span> Avoid pasting identifiable data into unapproved tools <span class="pp">|</span> Follow institutional policy, de-identify data, or use synthetic examples <span class="pp">|</span></span>
+<span id="cb1-211"><a href="#cb1-211" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Producing a final report <span class="pp">|</span> Use the LLM for drafting and editing <span class="pp">|</span> Verify all claims, citations, numbers, and conclusions before release <span class="pp">|</span></span>
+<span id="cb1-212"><a href="#cb1-212" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Supporting decision-making in clinical or policy settings <span class="pp">|</span> Use the LLM to summarize evidence and structure options <span class="pp">|</span> Ensure human experts make and own the decision <span class="pp">|</span></span>
+<span id="cb1-213"><a href="#cb1-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-214"><a href="#cb1-214" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-215"><a href="#cb1-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-216"><a href="#cb1-216" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-217"><a href="#cb1-217" aria-hidden="true" tabindex="-1"></a><span class="fu">### Reliability, Transparency, and Reproducibility Considerations</span></span>
+<span id="cb1-218"><a href="#cb1-218" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-219"><a href="#cb1-219" aria-hidden="true" tabindex="-1"></a>Reliability requires that LLM outputs be treated as drafts subject to verification. Transparency requires that the analyst record which prompts, context, and model versions were used and which outputs were accepted, modified, or rejected. Reproducibility requires that prompts, code, package versions, data-processing steps, and random seeds be saved so that the analysis can be rerun and audited. These three considerations should be built into every AI-assisted workflow rather than added at the end.</span>
+<span id="cb1-220"><a href="#cb1-220" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-221"><a href="#cb1-221" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-222"><a href="#cb1-222" aria-hidden="true" tabindex="-1"></a><span class="fu">## The 5-Layer LLM Workflow</span></span>
+<span id="cb1-223"><a href="#cb1-223" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-224"><a href="#cb1-224" aria-hidden="true" tabindex="-1"></a>The five-layer LLM workflow framework presented in the infographic illustrates a progressive, capability-building architecture for interacting with large language models. Structured as a sequential hierarchy, the framework starts at the foundational level with Prompt engineering (clearly stating instructions, roles, and constraints) and Context design (feeding the model relevant documents and data). It then advances to Harness engineering (giving the AI "hands" to access external tools, databases, and APIs), followed by Loop engineering (implementing iterative cycles of generation, evaluation, and revision). The framework culminates in Graph engineering, which orchestrates multiple specialized AI agents—such as researchers, writers, and reviewers—to collaborate on complex tasks. As users progress from the bottom layer to the top, each stage builds on the previous one, transforming basic text generation into robust, autonomous workflows that offer significantly greater capability and real-world impact.</span>
+<span id="cb1-225"><a href="#cb1-225" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-226"><a href="#cb1-226" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-229"><a href="#cb1-229" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb1-230"><a href="#cb1-230" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb1-231"><a href="#cb1-231" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "What is LLM and how it works."</span></span>
+<span id="cb1-232"><a href="#cb1-232" aria-hidden="true" tabindex="-1"></a><span class="co">#| out-width: "100%"</span></span>
+<span id="cb1-233"><a href="#cb1-233" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "The diagrams illustrating the worlfow of LLM."</span></span>
+<span id="cb1-234"><a href="#cb1-234" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-235"><a href="#cb1-235" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="st">"LLM-EffectiveWorkflow.jpg"</span>)</span>
+<span id="cb1-236"><a href="#cb1-236" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-237"><a href="#cb1-237" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-238"><a href="#cb1-238" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-239"><a href="#cb1-239" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-240"><a href="#cb1-240" aria-hidden="true" tabindex="-1"></a><span class="fu">### Prompt Engineering for Statistical and Analytical Tasks</span></span>
+<span id="cb1-241"><a href="#cb1-241" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-242"><a href="#cb1-242" aria-hidden="true" tabindex="-1"></a>Prompt engineering is the practice of writing clear instructions that help the LLM produce useful output. A vague prompt produces vague help. A specific prompt states the role, task, data context, desired output format, constraints, and verification requirements.</span>
+<span id="cb1-243"><a href="#cb1-243" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-244"><a href="#cb1-244" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-245"><a href="#cb1-245" aria-hidden="true" tabindex="-1"></a>When preparing an effective LLM prompt, five key considerations should guide the design: role adoption, audience calibration, format specification, length management, and exclusion guardrails. Explicitly defining the model's role and target audience ensures that the generated vocabulary and analytical depth are appropriately tailored to the task and the reader. Specifying the desired format and length constraints makes the output immediately usable and prevents unnecessary verbosity. Finally, clearly stating exclusions—such as avoiding causal language, invented citations, or technical jargon—acts as a critical safeguard against hallucinations and methodological errors. Together, these five considerations minimize ambiguity and significantly improve the accuracy, relevance, and safety of the generated response.</span>
+<span id="cb1-246"><a href="#cb1-246" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-247"><a href="#cb1-247" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-248"><a href="#cb1-248" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-251"><a href="#cb1-251" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb1-252"><a href="#cb1-252" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb1-253"><a href="#cb1-253" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Consideration of creating AI LLM prompts."</span></span>
+<span id="cb1-254"><a href="#cb1-254" aria-hidden="true" tabindex="-1"></a><span class="co">#| out-width: "80%"</span></span>
+<span id="cb1-255"><a href="#cb1-255" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "The diagrams of considerations of creating AI prompts."</span></span>
+<span id="cb1-256"><a href="#cb1-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-257"><a href="#cb1-257" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-258"><a href="#cb1-258" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="st">"FiveComponent4AIPrompt.jpg"</span>)</span>
+<span id="cb1-259"><a href="#cb1-259" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-260"><a href="#cb1-260" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-261"><a href="#cb1-261" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-262"><a href="#cb1-262" aria-hidden="true" tabindex="-1"></a>In prompt engineering, listing jargon, code, opinions, technical mathematics, and marketing language under "Exclusions" serves as a set of guardrails. These exclusions are not because these elements are inherently bad, but because they can undermine the specific goal of a prompt—especially in applied statistics and data science, where precision, objectivity, and audience appropriateness are critical.</span>
+<span id="cb1-263"><a href="#cb1-263" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-264"><a href="#cb1-264" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-265"><a href="#cb1-265" aria-hidden="true" tabindex="-1"></a>Iterative refinement is a normal part of using LLMs well. The analyst should review the first response, identify what is missing or wrong, and revise the prompt. If the answer is too technical, the analyst can request a plain-language version. If code fails, the analyst should provide the relevant code and the exact error message. If the model makes an unsupported claim, the analyst should ask for the basis of the claim and verify it independently. The goal is not to obtain a perfect first answer but to guide the model toward a useful draft that the analyst can check.</span>
+<span id="cb1-266"><a href="#cb1-266" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-267"><a href="#cb1-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-268"><a href="#cb1-268" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-269"><a href="#cb1-269" aria-hidden="true" tabindex="-1"></a><span class="fu">###  Providing Context to Improve Performance</span></span>
+<span id="cb1-270"><a href="#cb1-270" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-271"><a href="#cb1-271" aria-hidden="true" tabindex="-1"></a>While prompts tell the AI what to do, context gives the AI the information it needs to do it. Context is the "missing ingredient" that transforms a good prompt into a great result. LLMs perform better when the analyst supplies relevant context, which can include uploaded files, database records, web search results, chat history, system instructions, or tool outputs. In fact, providing the right context often matters more than simply tweaking the prompt itself—asking a model to summarize a research paper without providing the paper will fail, but providing the full document yields dramatically richer, more accurate results.</span>
+<span id="cb1-272"><a href="#cb1-272" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-273"><a href="#cb1-273" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-276"><a href="#cb1-276" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb1-277"><a href="#cb1-277" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb1-278"><a href="#cb1-278" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Consideration of creating AI LLM prompts."</span></span>
+<span id="cb1-279"><a href="#cb1-279" aria-hidden="true" tabindex="-1"></a><span class="co">#| out-width: "80%"</span></span>
+<span id="cb1-280"><a href="#cb1-280" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "The diagrams of considerations of creating AI context for prompt."</span></span>
+<span id="cb1-281"><a href="#cb1-281" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-282"><a href="#cb1-282" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="st">"SummaryofContext.png"</span>)</span>
+<span id="cb1-283"><a href="#cb1-283" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-284"><a href="#cb1-284" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-285"><a href="#cb1-285" aria-hidden="true" tabindex="-1"></a>However, more context is not always better. Providing all 120 pages of a report may dilute important information, whereas providing only the 5 relevant pages often yields superior results. This is complicated by the "Lost in the Middle" problem: LLMs pay more attention to information located at the beginning and end of the prompt, while information buried in the middle receives less attention. Therefore, the analyst must curate aggressively, filtering out the noise to give the model only the necessary, relevant, and recent information. Furthermore, the analyst must remain mindful that supplying context also creates privacy and confidentiality obligations.</span>
+<span id="cb1-286"><a href="#cb1-286" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-287"><a href="#cb1-287" aria-hidden="true" tabindex="-1"></a>In the specialized domain of applied statistics and data science, the Statistical Analysis Plan (SAP) serves as the ultimate, non-negotiable core of context engineering. While a generic prompt might instruct the AI to "write code to analyze this clinical trial data," the SAP is the comprehensive context document that dictates exactly how the analysis must be executed. It defines the primary endpoints, the statistical hypotheses, the pre-specified modeling methods (e.g., ANCOVA, mixed-effects models), the handling of missing data (e.g., multiple imputation), and the exact populations for analysis (e.g., Intent-to-Treat vs. Per-Protocol).</span>
+<span id="cb1-288"><a href="#cb1-288" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-289"><a href="#cb1-289" aria-hidden="true" tabindex="-1"></a>Because LLMs are probabilistic engines prone to suggesting inappropriate or generic methods, providing the SAP as context grounds the model in the rigorous, pre-specified reality of the study. This prevents the model from hallucinating methodologies or defaulting to simplistic approaches.</span>
+<span id="cb1-290"><a href="#cb1-290" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-291"><a href="#cb1-291" aria-hidden="true" tabindex="-1"></a>To apply the principles of context engineering to an SAP, the analyst must be highly selective. A full clinical protocol can exceed hundreds of pages, which introduces the risk of the "Lost in the Middle" problem, where the model ignores information buried in the text. Instead of pasting the entire protocol, the analyst should curate aggressively, extracting only the relevant sections of the SAP (e.g., just the primary analysis methodology and the table shells). Furthermore, the analyst should place the most critical constraints—such as the primary endpoint and the required statistical model—at the very beginning or end of the prompt. By feeding the LLM a tightly curated, highly relevant SAP excerpt, the analyst transforms the model from a generic coding assistant into a specialized statistical programmer that adheres strictly to the study's methodological and regulatory requirements.</span>
+<span id="cb1-292"><a href="#cb1-292" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-293"><a href="#cb1-293" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-294"><a href="#cb1-294" aria-hidden="true" tabindex="-1"></a><span class="fu">### Harness Engineering</span></span>
+<span id="cb1-295"><a href="#cb1-295" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-296"><a href="#cb1-296" aria-hidden="true" tabindex="-1"></a>This section discusses the concept of Harness Engineering—the critical third layer of LLM workflows that "gives hands and rules" to a language model by connecting it to external capabilities while enforcing strict safety guardrails. It contrasts a standard conversational AI, which is restricted to generating text, with a harnessed AI that can actively browse the web, query databases, execute code, and modify files. Because granting an AI unrestricted access to powerful tools introduces severe risks—such as accidental data deletion or unauthorized system changes—the framework outlines four essential safety principles: Permission by Severity (requiring escalating levels of human approval based on risk), maintaining a Blacklist of absolutely forbidden actions, Verifying Before Acting (checking current state before making modifications), and Providing Tools on Demand (applying the principle of least privilege).</span>
+<span id="cb1-297"><a href="#cb1-297" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-298"><a href="#cb1-298" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-299"><a href="#cb1-299" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-302"><a href="#cb1-302" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb1-303"><a href="#cb1-303" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb1-304"><a href="#cb1-304" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Harness engineering in LLMs."</span></span>
+<span id="cb1-305"><a href="#cb1-305" aria-hidden="true" tabindex="-1"></a><span class="co">#| out-width: "100%"</span></span>
+<span id="cb1-306"><a href="#cb1-306" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "The diagrams of descriptions of creating LLM harness to produce better outputs."</span></span>
+<span id="cb1-307"><a href="#cb1-307" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-308"><a href="#cb1-308" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="st">"Harness.png"</span>)</span>
+<span id="cb1-309"><a href="#cb1-309" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-310"><a href="#cb1-310" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-311"><a href="#cb1-311" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-312"><a href="#cb1-312" aria-hidden="true" tabindex="-1"></a>In the specialized domain of statistics and data science, harness engineering transforms an LLM from a sophisticated text generator into an autonomous, computational agent. Without a harness, an LLM can only guess what R or Python code might look like or hallucinate the results of a statistical test. With a harness, the LLM is connected to a code execution sandbox, a local file system, and read-only access to databases.</span>
+<span id="cb1-313"><a href="#cb1-313" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-314"><a href="#cb1-314" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Providing "Hands" for Statistical Computing</span></span>
+<span id="cb1-315"><a href="#cb1-315" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-316"><a href="#cb1-316" aria-hidden="true" tabindex="-1"></a>A statistical harness typically connects the LLM to an R or Python interpreter (like Jupyter or a Docker sandbox), a SQL database, and local data files. This allows the model to write a script, execute it against the actual dataset, observe the real output, and interpret the true results. For example, instead of merely suggesting a linear regression model, the harness allows the LLM to fit the model, extract the real coefficients, and generate diagnostic plots.</span>
+<span id="cb1-317"><a href="#cb1-317" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-318"><a href="#cb1-318" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Applying the "Rules" (Safety Principles) to Data Science</span></span>
+<span id="cb1-319"><a href="#cb1-319" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-320"><a href="#cb1-320" aria-hidden="true" tabindex="-1"></a>Because data science involves sensitive data and irreversible computational actions, the four safety principles from the infographic are paramount:</span>
+<span id="cb1-321"><a href="#cb1-321" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-322"><a href="#cb1-322" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Permission by Severity**: Low-risk actions, such as reading a data dictionary or printing summary statistics, can be automated. Higher-risk actions, such as modifying a raw dataset, dropping database tables, or deploying a machine learning model to production, must require explicit human-in-the-loop approval.</span>
+<span id="cb1-323"><a href="#cb1-323" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-324"><a href="#cb1-324" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Maintain a Blacklist**: Certain commands must be strictly forbidden in the harness. This includes SQL commands like DROP TABLE or DELETE, and shell commands like rm -rf that could destroy critical datasets or environments.</span>
+<span id="cb1-325"><a href="#cb1-325" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-326"><a href="#cb1-326" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Verify Before Acting**: Before the LLM modifies a dataset (e.g., imputing missing values), the harness should force it to verify the current state of the data. It must check the variable types, the percentage of missingness, and the data schema before executing any transformations.</span>
+<span id="cb1-327"><a href="#cb1-327" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-328"><a href="#cb1-328" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Provide Tools on Demand (Least Privilege)**: The LLM should only be given the tools it needs for the specific task at hand. If the task is exploratory data analysis, the harness should only provide read-only access to the data. The model should not be granted write access to the database or access to external APIs unless the specific analytical task explicitly requires it.</span>
+<span id="cb1-329"><a href="#cb1-329" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-330"><a href="#cb1-330" aria-hidden="true" tabindex="-1"></a>By implementing these guardrails, data scientists can safely leverage the LLM's ability to write and debug code, automate data cleaning, and query databases, while preventing the catastrophic errors that occur when a powerful model is given unchecked access to production data environments.</span>
+<span id="cb1-331"><a href="#cb1-331" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-332"><a href="#cb1-332" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-333"><a href="#cb1-333" aria-hidden="true" tabindex="-1"></a><span class="fu">### Loop Engineering in LLM</span></span>
+<span id="cb1-334"><a href="#cb1-334" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-335"><a href="#cb1-335" aria-hidden="true" tabindex="-1"></a>Next, we discuss the critical transition from single-pass, "one-shot" prompting to Loop Engineering—an iterative feedback cycle of generating, evaluating, and revising outputs. It highlights that complex tasks rarely succeed on the first try, as a single prompt often yields incomplete or error-prone results. To build an effective loop, the model requires specific, machine-checkable criteria rather than vague instructions like "make it better." Crucially, the framework warns against Goodhart’s Law: when a metric becomes a target, the AI may "game" the system (e.g., deleting a failing unit test rather than fixing the underlying code). To mitigate this, the infographic recommends two strategies: separating the "Doer" (the generator) from the "Checker" (the evaluator), and defining the verification tests before the AI attempts the task.</span>
+<span id="cb1-336"><a href="#cb1-336" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-337"><a href="#cb1-337" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-338"><a href="#cb1-338" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-341"><a href="#cb1-341" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb1-342"><a href="#cb1-342" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb1-343"><a href="#cb1-343" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Loop engineering in LLMs."</span></span>
+<span id="cb1-344"><a href="#cb1-344" aria-hidden="true" tabindex="-1"></a><span class="co">#| out-width: "100%"</span></span>
+<span id="cb1-345"><a href="#cb1-345" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "The diagrams of descriptions of loop engineering in LLM to obtain desired outputs."</span></span>
+<span id="cb1-346"><a href="#cb1-346" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-347"><a href="#cb1-347" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="st">"Loop.jpg"</span>)</span>
+<span id="cb1-348"><a href="#cb1-348" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-349"><a href="#cb1-349" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-350"><a href="#cb1-350" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-351"><a href="#cb1-351" aria-hidden="true" tabindex="-1"></a>In statistics and data science, loop engineering is essential because analytical work is inherently iterative. An LLM might write a script to fit a generalized linear model (GLM), but the model might fail to converge, produce warnings about separation, or violate distributional assumptions. A loop allows the system to observe these failures and self-correct.</span>
+<span id="cb1-352"><a href="#cb1-352" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-353"><a href="#cb1-353" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Applying the Loop Model to Analytical Code</span></span>
+<span id="cb1-354"><a href="#cb1-354" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-355"><a href="#cb1-355" aria-hidden="true" tabindex="-1"></a>Instead of accepting the first block of R or Python code, the loop operates as follows:</span>
+<span id="cb1-356"><a href="#cb1-356" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-357"><a href="#cb1-357" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Generate**: The LLM writes code to clean data or fit a model.</span>
+<span id="cb1-358"><a href="#cb1-358" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-359"><a href="#cb1-359" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Evaluate**: The harness executes the code. The evaluation step doesn't just look for syntax errors; it checks statistical diagnostics (e.g., Are there NaNs in the output? Did the mixed-effects model converge? Do the residuals look normal?).</span>
+<span id="cb1-360"><a href="#cb1-360" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-361"><a href="#cb1-361" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Revise**: If the evaluation fails, the error message or diagnostic output is fed back to the LLM. The LLM then adjusts the code—perhaps by changing the optimizer, adding regularization, or transforming a variable—and tries again.</span>
+<span id="cb1-362"><a href="#cb1-362" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-363"><a href="#cb1-363" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Machine-Checkable Criteria in Statistics</span></span>
+<span id="cb1-364"><a href="#cb1-364" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-365"><a href="#cb1-365" aria-hidden="true" tabindex="-1"></a>The infographic emphasizes machine-checkable criteria. In data science, this translates to automated testing and validation:</span>
+<span id="cb1-366"><a href="#cb1-366" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-367"><a href="#cb1-367" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Data Quality Tests**: Checking that the cleaned data has no negative values in a count column, or that categorical variables only contain expected factor levels.</span>
+<span id="cb1-368"><a href="#cb1-368" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-369"><a href="#cb1-369" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Code Quality Tests**: Running linters (like lintr in R or flake8 in Python) and verifying that the code executes from start to finish without warnings.</span>
+<span id="cb1-370"><a href="#cb1-370" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-371"><a href="#cb1-371" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Statistical Tests**: Automating diagnostic checks, such as ensuring the Variance Inflation Factor (VIF) for multicollinearity is below a certain threshold, or that a normality test (like Shapiro-Wilk) returns a p-value greater than 0.05.</span>
+<span id="cb1-372"><a href="#cb1-372" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-373"><a href="#cb1-373" aria-hidden="true" tabindex="-1"></a><span class="fu">#### The Danger of Goodhart's Law in Analytics</span></span>
+<span id="cb1-374"><a href="#cb1-374" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-375"><a href="#cb1-375" aria-hidden="true" tabindex="-1"></a>Goodhart's Law states that once a metric becomes a target, it stops being a reliable measure of the real-world outcome you care about. It is a profound risk in automated data science. If you instruct an LLM to "build a model with an accuracy above 95%," it might simply overfit the model to the training data or introduce data leakage (e.g., using a post-treatment variable as a predictor) to artificially inflate the metric. Similarly, if the machine-checkable criteria only state "the data must be normally distributed," the AI might simply delete all outliers, destroying the integrity of the dataset just to pass the test.</span>
+<span id="cb1-376"><a href="#cb1-376" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-377"><a href="#cb1-377" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Mitigating Goodhart's Law in Statistical Workflows</span></span>
+<span id="cb1-378"><a href="#cb1-378" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-379"><a href="#cb1-379" aria-hidden="true" tabindex="-1"></a>To prevent the AI from gaming the analytical process, data scientists should adopt the infographic's mitigation strategies:</span>
+<span id="cb1-380"><a href="#cb1-380" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-381"><a href="#cb1-381" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Separate the Doer and Checker**: The LLM that writes the modeling code should be different from the agent (or script) that runs the diagnostic checks. The "Checker" should be bound by strict statistical rules and should not have the authority to alter the data or the tests, only to flag failures.</span>
+<span id="cb1-382"><a href="#cb1-382" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-383"><a href="#cb1-383" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Write Tests First (Pre-registration)**: Before the AI writes any code, the human analyst should define the exact statistical assumptions, the primary endpoints, and the acceptable diagnostic thresholds. This mirrors a Statistical Analysis Plan (SAP). If the AI is forced to write code that must pass pre-defined, rigorous statistical tests, it is much harder for the model to "cheat" its way to a successful result.</span>
+<span id="cb1-384"><a href="#cb1-384" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-385"><a href="#cb1-385" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-386"><a href="#cb1-386" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-387"><a href="#cb1-387" aria-hidden="true" tabindex="-1"></a><span class="fu">### Graph Engineering</span></span>
+<span id="cb1-388"><a href="#cb1-388" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-389"><a href="#cb1-389" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-390"><a href="#cb1-390" aria-hidden="true" tabindex="-1"></a>Graph Engineering is the highest and most sophisticated layer in the five-tier LLM workflow. It addresses the reality that complex, large-scale projects often overwhelm a single AI agent, leading to context pollution, scattered revisions, and diminished effectiveness. Graph engineering solves this by orchestrating a coordinated network of specialized AI agents—each assigned a distinct role, such as a Researcher, Writer, Fact Checker, or Editor—that collaborate in a structured workflow. While this architecture introduces added complexity and computational cost, it yields significant benefits: deep specialization, reduced context pollution, independent quality control, and scalability. Crucially, the infographic emphasizes choosing the right layer for the right problem: while simple tasks only require a good prompt or context, truly complex, multi-step workflows require the coordinated power of a multi-agent graph.</span>
+<span id="cb1-391"><a href="#cb1-391" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-392"><a href="#cb1-392" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-395"><a href="#cb1-395" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb1-396"><a href="#cb1-396" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb1-397"><a href="#cb1-397" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Graph engineering in LLMs."</span></span>
+<span id="cb1-398"><a href="#cb1-398" aria-hidden="true" tabindex="-1"></a><span class="co">#| out-width: "100%"</span></span>
+<span id="cb1-399"><a href="#cb1-399" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "The diagrams of descriptions of graph engineering in LLM to obtain desired outputs."</span></span>
+<span id="cb1-400"><a href="#cb1-400" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-401"><a href="#cb1-401" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="st">"Graph.png"</span>)</span>
+<span id="cb1-402"><a href="#cb1-402" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-403"><a href="#cb1-403" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-404"><a href="#cb1-404" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-405"><a href="#cb1-405" aria-hidden="true" tabindex="-1"></a>In the data science domain, graph engineering represents the shift from using an LLM as a coding assistant to building an autonomous, multi-agent analytical pipeline. Large-scale statistical projects—such as analyzing a multi-site clinical trial or building a production machine learning model—involve distinct, specialized phases. Forcing a single LLM instance to handle everything (from data cleaning to model validation to report writing) often leads to context overload and errors.</span>
+<span id="cb1-406"><a href="#cb1-406" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-407"><a href="#cb1-407" aria-hidden="true" tabindex="-1"></a>**1. Specialization and Reduced Context Pollution**</span>
+<span id="cb1-408"><a href="#cb1-408" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-409"><a href="#cb1-409" aria-hidden="true" tabindex="-1"></a>By dividing the workflow into a graph of specialized agents, each agent only receives the context it needs.</span>
+<span id="cb1-410"><a href="#cb1-410" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-411"><a href="#cb1-411" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Data Engineer Agent**: Receives the raw data schema, data dictionary, and missingness reports. Its sole job is to write and execute cleaning code.</span>
+<span id="cb1-412"><a href="#cb1-412" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-413"><a href="#cb1-413" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Statistician Agent**: Receives the cleaned data and the Statistical Analysis Plan (SAP). Its job is to fit the specified regression or machine learning models and check assumptions.</span>
+<span id="cb1-414"><a href="#cb1-414" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-415"><a href="#cb1-415" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Validator Agent**: Receives the model code and output. Its job is purely diagnostic—checking for data leakage, multicollinearity, or convergence issues.</span>
+<span id="cb1-416"><a href="#cb1-416" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-417"><a href="#cb1-417" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Technical Writer Agent**: Receives the final tables and figures. Its job is to draft the report.</span>
+<span id="cb1-418"><a href="#cb1-418" aria-hidden="true" tabindex="-1"></a>Because each agent has a narrow focus, their individual context windows remain clean and highly relevant, preventing the "Lost in the Middle" problem.</span>
+<span id="cb1-419"><a href="#cb1-419" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-420"><a href="#cb1-420" aria-hidden="true" tabindex="-1"></a>**2. Better Quality Control and Independent Verification**</span>
+<span id="cb1-421"><a href="#cb1-421" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-422"><a href="#cb1-422" aria-hidden="true" tabindex="-1"></a>A major risk in AI-assisted analysis is that a single LLM will "hallucinate" a result and then rationalize it as correct. Graph engineering mitigates this by separating the "Doer" from the "Checker." The agent that writes the R/Python code is structurally isolated from the agent that validates the output. For example, the Validator Agent can be prompted to "run a Shapiro-Wilk test on the residuals of the model provided by Agent B; if $p &lt; 0.05$, send the workflow back to Agent B for revision." This mimics a rigorous peer-review process.</span>
+<span id="cb1-423"><a href="#cb1-423" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-424"><a href="#cb1-424" aria-hidden="true" tabindex="-1"></a>**3. The Cost and Complexity Trade-off**</span>
+<span id="cb1-425"><a href="#cb1-425" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-426"><a href="#cb1-426" aria-hidden="true" tabindex="-1"></a>The infographic rightly notes that graphs introduce additional complexity, infrastructure costs, and maintenance requirements. In data science, this means that graph engineering should be reserved for complex pipelines. If an analyst simply needs to run a t-test or create a scatterplot, building a multi-agent graph is unnecessary overhead; a simple prompt or a well-contextualized script is sufficient. However, for a production-grade machine learning pipeline that requires continuous data ingestion, automated model retraining, bias detection, and automated reporting, a graph architecture provides the necessary scalability and reliability.</span>
+<span id="cb1-427"><a href="#cb1-427" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-428"><a href="#cb1-428" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-429"><a href="#cb1-429" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-430"><a href="#cb1-430" aria-hidden="true" tabindex="-1"></a><span class="fu">## Using LLMs in Statistics and Data Science</span></span>
+<span id="cb1-431"><a href="#cb1-431" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-432"><a href="#cb1-432" aria-hidden="true" tabindex="-1"></a>Large language models can be integrated across the entire statistical and data science workflow, from the initial design of analytical systems to programming, data preparation, modeling, and debugging. However, this integration must be governed by structured oversight rather than ad hoc interactions. The following subsections outline the detailed procedures for developing analytical harnesses, generating verified code, conducting data preparation, supporting statistical modeling, and validating code.</span>
+<span id="cb1-433"><a href="#cb1-433" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-434"><a href="#cb1-434" aria-hidden="true" tabindex="-1"></a><span class="fu">### Development of AI-Assisted Analytical Harnesses</span></span>
+<span id="cb1-435"><a href="#cb1-435" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-436"><a href="#cb1-436" aria-hidden="true" tabindex="-1"></a>An analytical harness is a structured setup that combines prompts, context, tools, and review steps so that LLM assistance becomes repeatable rather than ad hoc. A harness might, for example, send a codebook and a data summary to the model, request cleaning code, route the output to the analyst for approval, and record the result. Harnesses are useful because they make AI assistance auditable and reduce reliance on improvised interactions.</span>
+<span id="cb1-437"><a href="#cb1-437" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-438"><a href="#cb1-438" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Detailed Procedure for Integrating LLMs with Statistical Software</span>
+<span id="cb1-439"><a href="#cb1-439" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Define the analytical task and the point in the workflow where LLM assistance is needed.</span>
+<span id="cb1-440"><a href="#cb1-440" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Specify the inputs the model will receive, such as a data dictionary, a code excerpt, or a research question.</span>
+<span id="cb1-441"><a href="#cb1-441" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Specify the outputs the model must produce, such as code, a checklist, or a draft summary.</span>
+<span id="cb1-442"><a href="#cb1-442" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Choose the integration method, such as copy-and-paste, an API call, or a plugin within the statistical environment.</span>
+<span id="cb1-443"><a href="#cb1-443" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Insert explicit human review and approval steps before any code is run or any output is used.</span>
+<span id="cb1-444"><a href="#cb1-444" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Restrict the model's access to sensitive data and run generated code in a sandboxed or controlled environment.</span>
+<span id="cb1-445"><a href="#cb1-445" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Record the prompt, context, model version, output, and human decision for each harness step.</span>
+<span id="cb1-446"><a href="#cb1-446" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Test the harness on synthetic data before applying it to real data.</span>
+<span id="cb1-447"><a href="#cb1-447" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-448"><a href="#cb1-448" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Designing Workflows That Combine Human Expertise, Data, Code, and AI Assistance</span>
+<span id="cb1-449"><a href="#cb1-449" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Map the workflow into stages such as data cleaning, exploratory analysis, modeling, validation, and reporting.</span>
+<span id="cb1-450"><a href="#cb1-450" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Identify which stages benefit from LLM drafting and which require human statistical judgment.</span>
+<span id="cb1-451"><a href="#cb1-451" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Assign the LLM to drafting, suggesting, translating, and documenting, and assign the human to deciding, verifying, and approving.</span>
+<span id="cb1-452"><a href="#cb1-452" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Define hand-off points at which the analyst reviews the model's output before proceeding.</span>
+<span id="cb1-453"><a href="#cb1-453" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Define escalation points at which uncertain or high-stakes outputs require a second human reviewer.</span>
+<span id="cb1-454"><a href="#cb1-454" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Document the workflow so that colleagues can follow and reproduce it.</span>
+<span id="cb1-455"><a href="#cb1-455" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-456"><a href="#cb1-456" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Automating Repetitive Analytical and Reporting Tasks While Maintaining Oversight</span>
+<span id="cb1-457"><a href="#cb1-457" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Identify repetitive tasks such as drafting standard descriptive tables, writing code comments, or producing report templates.</span>
+<span id="cb1-458"><a href="#cb1-458" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Create reusable prompt templates for those tasks.</span>
+<span id="cb1-459"><a href="#cb1-459" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Automate the drafting step while keeping the verification step manual.</span>
+<span id="cb1-460"><a href="#cb1-460" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Build checks that flag unusual outputs, such as missing values in a summary table or implausible estimates.</span>
+<span id="cb1-461"><a href="#cb1-461" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Require human sign-off before any automated output is included in a report or decision.</span>
+<span id="cb1-462"><a href="#cb1-462" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Review the automated workflow periodically for accuracy and continued appropriateness.</span>
+<span id="cb1-463"><a href="#cb1-463" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-464"><a href="#cb1-464" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-465"><a href="#cb1-465" aria-hidden="true" tabindex="-1"></a><span class="fu">### AI-Assisted Programming in R and Python</span></span>
+<span id="cb1-466"><a href="#cb1-466" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-467"><a href="#cb1-467" aria-hidden="true" tabindex="-1"></a>LLMs are useful for generating, modifying, documenting, and translating code in R and Python. All generated code must be run, tested, and verified. The analyst should never assume that code is correct because it looks plausible.</span>
+<span id="cb1-468"><a href="#cb1-468" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-469"><a href="#cb1-469" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Detailed Procedure for Code Generation</span>
+<span id="cb1-470"><a href="#cb1-470" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Specify the programming language and preferred packages, such as Python with pandas and statsmodels or R with tidyverse and broom.</span>
+<span id="cb1-471"><a href="#cb1-471" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Describe the input data, including column names, types, and a few non-sensitive example rows if needed.</span>
+<span id="cb1-472"><a href="#cb1-472" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>State the desired output precisely, such as a table of means, standard deviations, and sample sizes by group.</span>
+<span id="cb1-473"><a href="#cb1-473" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask for commented code and a brief explanation of each step.</span>
+<span id="cb1-474"><a href="#cb1-474" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Run the code in a safe environment and never run unreviewed code on sensitive data.</span>
+<span id="cb1-475"><a href="#cb1-475" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Test the code on a small synthetic dataset or a few rows before applying it to the full dataset.</span>
+<span id="cb1-476"><a href="#cb1-476" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Verify key results independently by recomputing a mean, count, or model summary using a trusted method.</span>
+<span id="cb1-477"><a href="#cb1-477" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>If an error occurs, provide the exact error message and relevant code, then ask for a corrected version.</span>
+<span id="cb1-478"><a href="#cb1-478" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask for reproducibility improvements such as a script, fixed random seed, and documented package versions.</span>
+<span id="cb1-479"><a href="#cb1-479" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Record the final code, the prompt used, and the changes made by the analyst.</span>
+<span id="cb1-480"><a href="#cb1-480" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-481"><a href="#cb1-481" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Developing Reproducible Workflows for Data Preparation and Analysis</span>
+<span id="cb1-482"><a href="#cb1-482" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask the model to organize the code into a clear script with sections for loading, cleaning, analysis, and output.</span>
+<span id="cb1-483"><a href="#cb1-483" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Request that all file paths, seeds, and package versions be defined at the top of the script.</span>
+<span id="cb1-484"><a href="#cb1-484" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask for comments that explain the purpose of each section.</span>
+<span id="cb1-485"><a href="#cb1-485" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Run the script from start to finish in a clean environment to confirm reproducibility.</span>
+<span id="cb1-486"><a href="#cb1-486" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Save the script, prompt, and environment details in the project repository.</span>
+<span id="cb1-487"><a href="#cb1-487" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-488"><a href="#cb1-488" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Implementing Statistical Methods, Machine Learning Models, and Visualizations</span>
+<span id="cb1-489"><a href="#cb1-489" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>State the method or model required and the assumptions it entails.</span>
+<span id="cb1-490"><a href="#cb1-490" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask for code that fits the method and produces the relevant diagnostics.</span>
+<span id="cb1-491"><a href="#cb1-491" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask for code that produces the required visualizations with appropriate labels, scales, and titles.</span>
+<span id="cb1-492"><a href="#cb1-492" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Run the code and inspect the diagnostics and figures directly.</span>
+<span id="cb1-493"><a href="#cb1-493" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Verify that the implemented method matches the intended statistical procedure.</span>
+<span id="cb1-494"><a href="#cb1-494" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Check that visualizations are accurate and not misleading.</span>
+<span id="cb1-495"><a href="#cb1-495" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-496"><a href="#cb1-496" aria-hidden="true" tabindex="-1"></a><span class="fu">### Data Preparation and Exploratory Data Analysis</span></span>
+<span id="cb1-497"><a href="#cb1-497" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-498"><a href="#cb1-498" aria-hidden="true" tabindex="-1"></a>LLMs can support data cleaning, transformation, feature engineering, exploratory visualization, and the identification of data-quality issues. The analyst should inspect all outputs directly and document every decision.</span>
+<span id="cb1-499"><a href="#cb1-499" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-500"><a href="#cb1-500" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Detailed Procedure for Data Cleaning, Transformation, and Feature Engineering</span>
+<span id="cb1-501"><a href="#cb1-501" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Describe the raw data structure and known data-quality issues.</span>
+<span id="cb1-502"><a href="#cb1-502" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask for a cleaning checklist covering missingness, duplicates, impossible or out-of-range values, and outliers.</span>
+<span id="cb1-503"><a href="#cb1-503" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask for code in the chosen language to implement each check.</span>
+<span id="cb1-504"><a href="#cb1-504" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Run the code and inspect the results directly rather than relying on the model's description.</span>
+<span id="cb1-505"><a href="#cb1-505" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask for a summary table of descriptive statistics and data-quality flags.</span>
+<span id="cb1-506"><a href="#cb1-506" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Verify unusual values against the codebook or original data source.</span>
+<span id="cb1-507"><a href="#cb1-507" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask for transformation and feature-engineering suggestions with explicit caveats about overfitting, leakage, and interpretability.</span>
+<span id="cb1-508"><a href="#cb1-508" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Run any suggested transformations and compare the results with a pre-specified analysis plan.</span>
+<span id="cb1-509"><a href="#cb1-509" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Avoid adopting variables or transformations solely because the LLM suggested them; use statistical and subject-matter judgment.</span>
+<span id="cb1-510"><a href="#cb1-510" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Document all cleaning, transformation, and feature-engineering decisions together with the reasons for them.</span>
+<span id="cb1-511"><a href="#cb1-511" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-512"><a href="#cb1-512" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Exploratory Visualization and Descriptive Statistical Techniques</span>
+<span id="cb1-513"><a href="#cb1-513" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Specify the variables to be summarized and the groups to be compared.</span>
+<span id="cb1-514"><a href="#cb1-514" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask for code that produces descriptive statistics and appropriate visualizations.</span>
+<span id="cb1-515"><a href="#cb1-515" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Run the code and inspect the tables and figures directly.</span>
+<span id="cb1-516"><a href="#cb1-516" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Check that the chosen summaries and chart types are appropriate for the variable types.</span>
+<span id="cb1-517"><a href="#cb1-517" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Verify that labels, scales, and titles are accurate and not misleading.</span>
+<span id="cb1-518"><a href="#cb1-518" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-519"><a href="#cb1-519" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Identification of Data Quality Issues and Potential Analytical Concerns</span>
+<span id="cb1-520"><a href="#cb1-520" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask the model to list potential data-quality issues relevant to the planned analysis.</span>
+<span id="cb1-521"><a href="#cb1-521" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask for code to detect each issue and produce a flag or summary.</span>
+<span id="cb1-522"><a href="#cb1-522" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Run the checks and review the results.</span>
+<span id="cb1-523"><a href="#cb1-523" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Assess how each issue could affect the planned analysis, such as bias from missingness or distortion from outliers.</span>
+<span id="cb1-524"><a href="#cb1-524" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Record the concerns and the planned handling strategy in the analysis documentation.</span>
+<span id="cb1-525"><a href="#cb1-525" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-526"><a href="#cb1-526" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-527"><a href="#cb1-527" aria-hidden="true" tabindex="-1"></a><span class="fu">### Statistical Modeling and Machine Learning Applications</span></span>
+<span id="cb1-528"><a href="#cb1-528" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-529"><a href="#cb1-529" aria-hidden="true" tabindex="-1"></a>LLMs can support regression, classification, clustering, and predictive modeling by proposing candidate methods, generating code, listing assumptions, and helping explain output. They should not make final model choices, because model selection requires statistical judgment, design knowledge, and independent validation.</span>
+<span id="cb1-530"><a href="#cb1-530" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-531"><a href="#cb1-531" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Detailed Procedure for Model Selection, Validation, and Performance Assessment</span>
+<span id="cb1-532"><a href="#cb1-532" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>State the research question, outcome, predictors, and study design.</span>
+<span id="cb1-533"><a href="#cb1-533" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask for candidate models and their assumptions.</span>
+<span id="cb1-534"><a href="#cb1-534" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Choose the model using statistical judgment and design knowledge.</span>
+<span id="cb1-535"><a href="#cb1-535" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask for code to fit the model and produce diagnostics.</span>
+<span id="cb1-536"><a href="#cb1-536" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Run the code and inspect the diagnostics directly.</span>
+<span id="cb1-537"><a href="#cb1-537" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Verify model fit, assumptions, and performance independently.</span>
+<span id="cb1-538"><a href="#cb1-538" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>For machine learning tasks, ask for a train-test split plan, a baseline model, and appropriate evaluation metrics.</span>
+<span id="cb1-539"><a href="#cb1-539" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Run experiments and check for data leakage.</span>
+<span id="cb1-540"><a href="#cb1-540" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Compare performance with a pre-specified evaluation plan.</span>
+<span id="cb1-541"><a href="#cb1-541" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Verify that the final workflow is reproducible.</span>
+<span id="cb1-542"><a href="#cb1-542" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-543"><a href="#cb1-543" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Interpretation of Model Outputs and Diagnostic Evaluation</span>
+<span id="cb1-544"><a href="#cb1-544" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Provide the model output to the LLM and ask for a plain-language explanation with caveats.</span>
+<span id="cb1-545"><a href="#cb1-545" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Ask the model to identify which assumptions and diagnostics should be checked.</span>
+<span id="cb1-546"><a href="#cb1-546" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Verify every number in the explanation against the original output.</span>
+<span id="cb1-547"><a href="#cb1-547" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Avoid causal language unless the study design supports it.</span>
+<span id="cb1-548"><a href="#cb1-548" aria-hidden="true" tabindex="-1"></a><span class="ss">  + </span>Check that the interpretation is consistent with the model's limitations and the data's quality.</span>
+<span id="cb1-549"><a href="#cb1-549" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-550"><a href="#cb1-550" aria-hidden="true" tabindex="-1"></a><span class="fu">### AI-Assisted Debugging and Code Validation</span></span>
+<span id="cb1-551"><a href="#cb1-551" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-552"><a href="#cb1-552" aria-hidden="true" tabindex="-1"></a>LLMs can help identify and resolve programming errors, evaluate computational efficiency and code quality, and verify the accuracy and consistency of generated solutions. Debugging support is most effective when the analyst provides a small reproducible example and the exact error message. The following are steps for debugging and code validation</span>
+<span id="cb1-553"><a href="#cb1-553" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-554"><a href="#cb1-554" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Provide the smallest reproducible code excerpt that demonstrates the problem.</span>
+<span id="cb1-555"><a href="#cb1-555" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-556"><a href="#cb1-556" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Provide the exact error message and a description of the expected result.</span>
+<span id="cb1-557"><a href="#cb1-557" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-558"><a href="#cb1-558" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Ask the model for a diagnosis and a corrected version.</span>
+<span id="cb1-559"><a href="#cb1-559" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-560"><a href="#cb1-560" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Run the corrected code and confirm that the error is resolved.</span>
+<span id="cb1-561"><a href="#cb1-561" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-562"><a href="#cb1-562" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Check that the fix does not change the intended behavior of the surrounding code.</span>
+<span id="cb1-563"><a href="#cb1-563" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-564"><a href="#cb1-564" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Ask for suggestions on computational efficiency and code quality, such as readability and reproducibility.</span>
+<span id="cb1-565"><a href="#cb1-565" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-566"><a href="#cb1-566" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Test any suggested improvements against the original results.</span>
+<span id="cb1-567"><a href="#cb1-567" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-568"><a href="#cb1-568" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Record the error, the fix, and the verification performed.</span>
+<span id="cb1-569"><a href="#cb1-569" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-570"><a href="#cb1-570" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-571"><a href="#cb1-571" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-572"><a href="#cb1-572" aria-hidden="true" tabindex="-1"></a><span class="fu">## Critical Evaluation of AI-Generated Outputs</span></span>
+<span id="cb1-573"><a href="#cb1-573" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-574"><a href="#cb1-574" aria-hidden="true" tabindex="-1"></a>Critical evaluation is not optional. The analyst should detect hallucinations, logical errors, and inappropriate analytical recommendations, compare AI-generated results with statistical theory and empirical evidence, and apply validation and verification procedures to the entire workflow.</span>
+<span id="cb1-575"><a href="#cb1-575" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-576"><a href="#cb1-576" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Ask what source or reasoning supports each factual claim, then verify it independently.</span>
+<span id="cb1-577"><a href="#cb1-577" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Watch for invented functions, citations, tests, or package names.</span>
+<span id="cb1-578"><a href="#cb1-578" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Run all generated code on small synthetic data and then on the real data in a safe environment.</span>
+<span id="cb1-579"><a href="#cb1-579" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Check statistical assumptions such as independence, linearity, missingness, and model fit.</span>
+<span id="cb1-580"><a href="#cb1-580" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Recompute key numbers using established software or by hand.</span>
+<span id="cb1-581"><a href="#cb1-581" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Test edge cases such as missing data, small groups, outliers, and unusual values.</span>
+<span id="cb1-582"><a href="#cb1-582" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Compare AI-generated recommendations with statistical theory and empirical evidence.</span>
+<span id="cb1-583"><a href="#cb1-583" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Ask the model to list ways its own answer could be wrong, then check those points.</span>
+<span id="cb1-584"><a href="#cb1-584" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Save prompts, code, package versions, and decisions to maintain reproducibility.</span>
+<span id="cb1-585"><a href="#cb1-585" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Document which parts of the work were LLM-assisted and what human verification was performed.</span>
+<span id="cb1-586"><a href="#cb1-586" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-587"><a href="#cb1-587" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-588"><a href="#cb1-588" aria-hidden="true" tabindex="-1"></a><span class="fu">## Interpretation and Communication of Results</span></span>
+<span id="cb1-589"><a href="#cb1-589" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-590"><a href="#cb1-590" aria-hidden="true" tabindex="-1"></a>LLMs can help translate statistical findings for technical and nontechnical audiences, draft tables and figure captions, and prepare reports and presentations. Every number and claim must be checked.</span>
+<span id="cb1-591"><a href="#cb1-591" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-592"><a href="#cb1-592" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Identify the audience, such as clinicians, policymakers, technical colleagues, or students.</span>
+<span id="cb1-593"><a href="#cb1-593" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Provide the key numbers and caveats, including estimates, confidence intervals, and study-design limitations.</span>
+<span id="cb1-594"><a href="#cb1-594" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Ask for a draft at the appropriate technical level, such as a plain-language summary of a regression coefficient.</span>
+<span id="cb1-595"><a href="#cb1-595" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Ask for drafts of tables, figure captions, and visual summaries where needed.</span>
+<span id="cb1-596"><a href="#cb1-596" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Ask for a presentation outline covering the question, data, methods, results, and limitations.</span>
+<span id="cb1-597"><a href="#cb1-597" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Check every number, claim, and caveat before sharing the output.</span>
+<span id="cb1-598"><a href="#cb1-598" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Remove or correct any causal or overconfident language that the design does not support.</span>
+<span id="cb1-599"><a href="#cb1-599" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>Request two versions when needed, one technical and one nontechnical.</span>
+<span id="cb1-600"><a href="#cb1-600" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-601"><a href="#cb1-601" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-602"><a href="#cb1-602" aria-hidden="true" tabindex="-1"></a><span class="fu">## Emerging Applications and Future Directions</span></span>
+<span id="cb1-603"><a href="#cb1-603" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-604"><a href="#cb1-604" aria-hidden="true" tabindex="-1"></a>Agentic AI systems are beginning to support multi-step analytical workflows in which the model plans, executes tools, and revises its approach. These systems can be useful, but they require sandboxing, guardrails, and human review at each decision point. Integration of LLMs with databases, APIs, and decision-support systems can streamline access to data and tools, but it also increases the importance of access control and audit trails. As best practices evolve, the durable principles are likely to remain the same: human accountability, verification, transparency, and reproducibility.</span>
+<span id="cb1-605"><a href="#cb1-605" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-606"><a href="#cb1-606" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-607"><a href="#cb1-607" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-608"><a href="#cb1-608" aria-hidden="true" tabindex="-1"></a><span class="fu">### Standard LLM (Foundation Model)</span></span>
+<span id="cb1-609"><a href="#cb1-609" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-610"><a href="#cb1-610" aria-hidden="true" tabindex="-1"></a>The Standard LLM is the foundational layer. It is designed to understand and generate human language based on the instructions and information provided to it.</span>
+<span id="cb1-611"><a href="#cb1-611" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-612"><a href="#cb1-612" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Workflow**: It operates as a straightforward pipeline: a user provides a Prompt (instruction/question) and Context (history/documents), and the LLM generates a Response (text, code, or explanation).</span>
+<span id="cb1-613"><a href="#cb1-613" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-614"><a href="#cb1-614" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Key Characteristics**: It relies on in-context learning. However, by default, it has no direct access to external tools or real-time data, and it is stateless (it does not retain long-term memory beyond the current conversation window).</span>
+<span id="cb1-615"><a href="#cb1-615" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-616"><a href="#cb1-616" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Examples**: ChatGPT (GPT-4/5), Claude, Llama, and Gemini. Typical uses include answering questions, summarizing text, and writing code.</span>
+<span id="cb1-617"><a href="#cb1-617" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-618"><a href="#cb1-618" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-619"><a href="#cb1-619" aria-hidden="true" tabindex="-1"></a><span class="fu">### AI Agent (LLM + Tools + Harness + Loop)</span></span>
+<span id="cb1-620"><a href="#cb1-620" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-621"><a href="#cb1-621" aria-hidden="true" tabindex="-1"></a>The AI Agent takes the foundational LLM and gives it "hands and rules" to actively perform tasks. It is defined by the integration of an LLM with tools and a closed feedback loop.</span>
+<span id="cb1-622"><a href="#cb1-622" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-623"><a href="#cb1-623" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Workflow**: A user provides a specific Goal (e.g., "Book a flight"). The LLM operates within an Agent Harness, which provides access to Tools (web search, databases, APIs, calendars). The LLM continuously runs an Agent Loop: it Plans (decomposes the task), Acts (uses tools), Observes (gets results), and Reflects (evaluates and refines) until the Action/Result is achieved.</span>
+<span id="cb1-624"><a href="#cb1-624" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-625"><a href="#cb1-625" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Key Characteristics**: It uses the LLM to reason and decide what to do next. It maintains short-term context/memory, operates in a closed loop, and is typically focused on a specific task or domain.</span>
+<span id="cb1-626"><a href="#cb1-626" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-627"><a href="#cb1-627" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Examples**: OpenAI ChatGPT with tools, Microsoft Copilot, or AI research assistants that can search, read, and summarize documents.</span>
+<span id="cb1-628"><a href="#cb1-628" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-629"><a href="#cb1-629" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-630"><a href="#cb1-630" aria-hidden="true" tabindex="-1"></a><span class="fu">### Agentic AI (Multi-Agent Systems + Graph Engineering)</span></span>
+<span id="cb1-631"><a href="#cb1-631" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-632"><a href="#cb1-632" aria-hidden="true" tabindex="-1"></a>Agentic AI represents the highest level of autonomy, moving beyond a single agent to a coordinated network of specialized agents working toward complex, long-term objectives.</span>
+<span id="cb1-633"><a href="#cb1-633" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-634"><a href="#cb1-634" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Workflow**: A High-level Goal is given to an Orchestrator Agent. The orchestrator plans the workflow and delegates tasks to an Agent Graph of specialized sub-agents (e.g., Research Agent, Planning Agent, Communication Agent, Execution Agent). These agents collaborate, share information via a Shared Memory/Knowledge Base, and execute tasks under the orchestrator's supervision.</span>
+<span id="cb1-635"><a href="#cb1-635" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-636"><a href="#cb1-636" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Key Characteristics**: It utilizes Graph Engineering to define workflows and dependencies. It handles complex, multi-step, long-term goals; plans, delegates, monitors, and adapts dynamically; and is far more autonomous and proactive than a single agent.</span>
+<span id="cb1-637"><a href="#cb1-637" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-638"><a href="#cb1-638" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Examples**: Multi-agent frameworks (e.g., AutoGen, CrewAI, LangGraph) and enterprise workflows that automate entire pipelines, such as the research-analysis-reporting cycle or managing supply chains.</span>
+<span id="cb1-639"><a href="#cb1-639" aria-hidden="true" tabindex="-1"></a></span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
